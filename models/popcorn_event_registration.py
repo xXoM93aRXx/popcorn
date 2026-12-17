@@ -34,6 +34,18 @@ class PopcornEventRegistration(models.Model):
         ('cancelled', 'Cancelled')
     ], string='Consumption State', default='pending', tracking=True)
     
+    quota_pending = fields.Boolean(
+        string='Pending Quota Deduction',
+        compute='_compute_pending_quota',
+        store=True,
+    )
+    pending_quota_amount = fields.Integer(
+        string='Expected Pending Quota',
+        compute='_compute_pending_quota',
+        store=True,
+        help='Points for points-based cards, or sessions for session-bucket cards.',
+    )
+
     # Points consumed (for points-based plans)
     points_consumed = fields.Integer(string='Points Consumed', compute='_compute_points_consumed', store=True)
     
@@ -316,6 +328,63 @@ class PopcornEventRegistration(models.Model):
                 registration.club_type,
             )
     
+    @api.depends(
+        'state', 'consumption_state', 'club_type', 'points_consumed', 'is_imported',
+        'is_on_waitlist', 'payment_transaction_id', 'payment_amount',
+        'is_no_show_attendance', 'quota_penalty_applied',
+        'membership_id.membership_plan_id.quota_mode',
+        'membership_id.membership_plan_id.quota_offline',
+        'membership_id.membership_plan_id.quota_online',
+        'membership_id.membership_plan_id.quota_sp',
+        'membership_id.membership_plan_id.quota_focus',
+        'membership_id.membership_plan_id.quota_social_experience',
+        'membership_id.membership_plan_id.allowed_regular_offline',
+        'membership_id.membership_plan_id.allowed_regular_online',
+        'membership_id.membership_plan_id.allowed_spclub',
+        'membership_id.membership_plan_id.allowed_focus_club',
+        'membership_id.adj_offline', 'membership_id.adj_online', 'membership_id.adj_sp',
+        'membership_id.adj_focus', 'membership_id.adj_social_experience',
+    )
+    def _compute_pending_quota(self):
+        session_buckets = {
+            'regular_offline': ('quota_offline', 'adj_offline', 'allowed_regular_offline'),
+            'regular_online': ('quota_online', 'adj_online', 'allowed_regular_online'),
+            'spclub': ('quota_sp', 'adj_sp', 'allowed_spclub'),
+            'focus_club': ('quota_focus', 'adj_focus', 'allowed_focus_club'),
+            'social_experience': ('quota_social_experience', 'adj_social_experience', None),
+        }
+        for registration in self:
+            registration.quota_pending = False
+            registration.pending_quota_amount = 0
+            if (
+                registration.state not in ('open', 'confirmed', 'done')
+                or registration.consumption_state != 'pending'
+                or registration.club_type in (False, 'free_for_members')
+                or registration.is_imported
+                or registration.is_on_waitlist
+                or registration.payment_transaction_id
+                or registration.payment_amount > 0
+                or (registration.is_no_show_attendance and not registration.quota_penalty_applied)
+            ):
+                continue
+
+            membership = registration.membership_id
+            plan = membership.membership_plan_id
+            expected = 0
+            if plan.quota_mode == 'points':
+                expected = max(0, registration.points_consumed)
+            elif plan.quota_mode == 'bucket_counts':
+                club_type = registration.club_type
+                bucket_key = 'focus_club' if is_focus_club_type(club_type) else club_type
+                bucket = session_buckets.get(bucket_key)
+                if bucket:
+                    quota_field, adjustment_field, permission_field = bucket
+                    if not permission_field or plan[permission_field]:
+                        expected = int(plan[quota_field] > 0 or membership[adjustment_field] > 0)
+
+            registration.quota_pending = expected > 0
+            registration.pending_quota_amount = expected
+
     @api.depends('event_id', 'event_id.date_begin', 'event_id.cancellation_deadline_hours')
     def _compute_can_cancel(self):
         """Compute whether this registration can be cancelled"""
