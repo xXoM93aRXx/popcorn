@@ -65,6 +65,8 @@ class PopcornMembershipPlan(models.Model):
     quota_sp = fields.Integer(string='Special Club Sessions', default=0, tracking=True)
     quota_focus = fields.Integer(string='Focus Club Sessions', default=0, tracking=True)
     
+    quota_social_experience = fields.Integer(string='Social Experience Sessions', default=0, tracking=True)
+
     # Points Configuration (for points mode)
     points_start = fields.Integer(string='Starting Points', default=0, tracking=True)
     points_per_offline = fields.Integer(string='Points per Offline Session', default=3, tracking=True)
@@ -160,7 +162,7 @@ class PopcornMembershipPlan(models.Model):
     unit_value_fixed = fields.Monetary(string='Fixed Unit Value', currency_field='currency_id',
                                      help='Fixed value per unit for upgrade calculations')
     
-    @api.depends('name', 'quota_mode', 'duration_days', 'quota_offline', 'quota_online', 'quota_sp', 'quota_focus', 'points_start')
+    @api.depends('name', 'quota_mode', 'duration_days', 'quota_offline', 'quota_online', 'quota_sp', 'quota_focus', 'quota_social_experience', 'points_start')
     def _compute_display_name(self):
         """Compute a user-friendly display name for the membership plan"""
         for plan in self:
@@ -175,6 +177,7 @@ class PopcornMembershipPlan(models.Model):
                     plan.quota_online or 0,
                     plan.quota_sp or 0,
                     plan.quota_focus or 0,
+                    plan.quota_social_experience or 0,
                 ))
                 plan.display_name = f"{plan.name} ({total_sessions} sessions)"
             elif plan.quota_mode == 'points':
@@ -182,7 +185,7 @@ class PopcornMembershipPlan(models.Model):
             else:
                 plan.display_name = plan.name
     
-    @api.depends('quota_mode', 'duration_days', 'quota_offline', 'quota_online', 'quota_sp', 'quota_focus', 'points_start', 'freeze_allowed', 'allowed_regular_offline', 'allowed_regular_online', 'allowed_spclub', 'allowed_focus_club')
+    @api.depends('quota_mode', 'duration_days', 'quota_offline', 'quota_online', 'quota_sp', 'quota_focus', 'quota_social_experience', 'points_start', 'freeze_allowed', 'allowed_regular_offline', 'allowed_regular_online', 'allowed_spclub', 'allowed_focus_club')
     def _compute_plan_summary(self):
         """Compute a comprehensive summary of the membership plan"""
         for plan in self:
@@ -201,6 +204,8 @@ class PopcornMembershipPlan(models.Model):
                     sessions.append(f"{plan.quota_sp} special club")
                 if plan.quota_focus:
                     sessions.append(f"{plan.quota_focus} focus club")
+                if plan.quota_social_experience:
+                    sessions.append(f"{plan.quota_social_experience} Social Experience")
                 summary_parts.append(f"Session-based: {', '.join(sessions)}")
             elif plan.quota_mode == 'points':
                 summary_parts.append(f"Points-based: {plan.points_start} starting points")
@@ -235,7 +240,7 @@ class PopcornMembershipPlan(models.Model):
             
             plan.plan_summary = " | ".join(summary_parts)
     
-    @api.constrains('quota_mode', 'quota_offline', 'quota_online', 'quota_sp', 'quota_focus')
+    @api.constrains('quota_mode', 'quota_offline', 'quota_online', 'quota_sp', 'quota_focus', 'quota_social_experience')
     def _check_quota_consistency(self):
         """Ensure quota fields are consistent with quota mode"""
         for plan in self:
@@ -245,6 +250,7 @@ class PopcornMembershipPlan(models.Model):
                     plan.quota_online or 0,
                     plan.quota_sp or 0,
                     plan.quota_focus or 0,
+                    plan.quota_social_experience or 0,
                 ))
                 if total_quota <= 0:
                     raise ValidationError(_('Bucket-based plans must have at least one session quota'))
@@ -294,6 +300,7 @@ class PopcornMembershipPlan(models.Model):
             self.quota_online = 0
             self.quota_sp = 0
             self.quota_focus = 0
+            self.quota_social_experience = 0
             self.points_start = 0
         elif self.quota_mode == 'bucket_counts':
             # Reset points for bucket plans
@@ -304,6 +311,7 @@ class PopcornMembershipPlan(models.Model):
             self.quota_online = 0
             self.quota_sp = 0
             self.quota_focus = 0
+            self.quota_social_experience = 0
     
     def get_membership_benefits(self):
         """Get a structured list of membership benefits"""
@@ -342,6 +350,12 @@ class PopcornMembershipPlan(models.Model):
                     'type': 'quota',
                     'title': 'Focus Club',
                     'description': f'{self.quota_focus} focus club sessions'
+                })
+            if self.quota_social_experience:
+                benefits.append({
+                    'type': 'quota',
+                    'title': 'Social Experience',
+                    'description': f'{self.quota_social_experience} Social Experience sessions'
                 })
         elif self.quota_mode == 'points':
             benefits.append({

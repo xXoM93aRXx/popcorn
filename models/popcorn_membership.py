@@ -71,6 +71,7 @@ class PopcornMembership(models.Model):
     adj_online = fields.Integer(string='Online Adjustment', default=0, tracking=True)
     adj_sp = fields.Integer(string='Special Club Adjustment', default=0, tracking=True)
     adj_focus = fields.Integer(string='Focus Club Adjustment', default=0, tracking=True)
+    adj_social_experience = fields.Integer(string='Social Experience Adjustment', default=0, tracking=True)
     adj_points = fields.Integer(string='Points Adjustment', default=0, tracking=True)
     
     # Upgrade eligibility
@@ -82,6 +83,7 @@ class PopcornMembership(models.Model):
     remaining_online = fields.Integer(string='Remaining Online Sessions', compute='_compute_remaining_usage')
     remaining_sp = fields.Integer(string='Remaining Special Club Sessions', compute='_compute_remaining_usage')
     remaining_focus = fields.Integer(string='Remaining Focus Club Sessions', compute='_compute_remaining_usage')
+    remaining_social_experience = fields.Integer(string='Remaining Social Experience Sessions', compute='_compute_remaining_usage')
     points_remaining = fields.Integer(string='Points Remaining', compute='_compute_remaining_usage')
     effective_end_date = fields.Date(string='Effective End Date', compute='_compute_effective_end_date', store=True)
     
@@ -252,6 +254,7 @@ class PopcornMembership(models.Model):
                     membership.remaining_online or 0,
                     membership.remaining_sp or 0,
                     membership.remaining_focus or 0,
+                    membership.remaining_social_experience or 0,
                 ))
                 membership.total_clubs_remaining = total
             elif membership.plan_quota_mode == 'points':
@@ -307,7 +310,7 @@ class PopcornMembership(models.Model):
             # Use the contact's first timer status
             membership.first_timer_customer = membership.partner_id.is_first_timer if membership.partner_id else False
     
-    @api.depends('adj_offline', 'adj_online', 'adj_sp', 'adj_focus', 'adj_points', 'membership_plan_id.quota_mode', 'membership_plan_id.quota_offline', 'membership_plan_id.quota_online', 'membership_plan_id.quota_sp', 'membership_plan_id.quota_focus', 'membership_plan_id.points_start')
+    @api.depends('adj_offline', 'adj_online', 'adj_sp', 'adj_focus', 'adj_social_experience', 'adj_points', 'membership_plan_id.quota_mode', 'membership_plan_id.quota_offline', 'membership_plan_id.quota_online', 'membership_plan_id.quota_sp', 'membership_plan_id.quota_focus', 'membership_plan_id.quota_social_experience', 'membership_plan_id.points_start')
     def _compute_remaining_usage(self):
         for membership in self:
             plan = membership.membership_plan_id
@@ -317,6 +320,7 @@ class PopcornMembership(models.Model):
             membership.remaining_online = 0
             membership.remaining_sp = 0
             membership.remaining_focus = 0
+            membership.remaining_social_experience = 0
             membership.points_remaining = 0
             
             # Only compute if we have a valid plan
@@ -328,6 +332,7 @@ class PopcornMembership(models.Model):
                 membership.remaining_online = -1
                 membership.remaining_sp = -1
                 membership.remaining_focus = -1
+                membership.remaining_social_experience = -1
                 membership.points_remaining = -1
                 
             elif plan.quota_mode == 'bucket_counts':
@@ -347,6 +352,10 @@ class PopcornMembership(models.Model):
                 membership.remaining_online = max(0, quota_online - used_online + membership.adj_online)
                 membership.remaining_sp = max(0, quota_sp - used_sp + membership.adj_sp)
                 membership.remaining_focus = max(0, quota_focus - used_focus + membership.adj_focus)
+                used_social = membership._count_used_sessions('social_experience')
+                membership.remaining_social_experience = max(
+                    0, plan.quota_social_experience - used_social + membership.adj_social_experience
+                )
                 membership.points_remaining = 0
                 
             elif plan.quota_mode == 'points':
@@ -954,7 +963,8 @@ class PopcornMembership(models.Model):
         past_sp = self._count_used_sessions('spclub', past_only=True)
         past_focus = self._count_used_sessions('focus_club', past_only=True)
 
-        total_past = past_offline + past_online + past_sp + past_focus
+        past_social = self._count_used_sessions('social_experience', past_only=True)
+        total_past = past_offline + past_online + past_sp + past_focus + past_social
         total_remaining = max(0, plan.unit_base_count - total_past)
 
         # Calculate unit value
@@ -1369,7 +1379,7 @@ class PopcornMembership(models.Model):
         
         # Invalidate computed fields that depend on membership_plan_id
         self.invalidate_recordset([
-            'remaining_offline', 'remaining_online', 'remaining_sp', 'remaining_focus',
+            'remaining_offline', 'remaining_online', 'remaining_sp', 'remaining_focus', 'remaining_social_experience',
             'points_remaining',
             'end_date_base', 'effective_end_date', 'total_duration_days',
             'plan_duration_days', 'plan_quota_mode',

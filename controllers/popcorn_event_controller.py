@@ -384,6 +384,9 @@ class PopcornEventController(http.Controller):
             membership.membership_plan_id.activation_policy in ['first_attendance', 'immediate']
         )
 
+        if membership.plan_quota_mode == 'bucket_counts' and club_type == 'social_experience':
+            return membership.remaining_social_experience > 0
+
         # First check if membership has sufficient quota
         if membership.plan_quota_mode == 'unlimited':
             # For unlimited, only check club type permissions
@@ -414,7 +417,6 @@ class PopcornEventController(http.Controller):
             return False
         elif is_focus_club_type(club_type) and not membership.plan_allowed_focus_club:
             return False
-        # Note: social_experience doesn't have a permission check - all memberships can attend
         
         return True
     
@@ -557,7 +559,7 @@ class PopcornEventController(http.Controller):
             elif is_focus_club_type(club_type):
                 return _("1 Focus Club session consumed (remaining: %s)") % membership.remaining_focus
             elif club_type == 'social_experience':
-                return _("No membership quota consumed (bucket plans don't support Social Experience events)")
+                return _("1 Social Experience session consumed (remaining: %s)") % membership.remaining_social_experience
         elif membership.plan_quota_mode == 'points':
             plan = membership.membership_plan_id
             points_needed = get_plan_points_for_club_type(plan, club_type)
@@ -768,9 +770,8 @@ class PopcornEventController(http.Controller):
                             error_message = _('No Focus Club sessions remaining. You have %s Focus Club sessions left') % membership.remaining_focus
                             quota_issue_found = True
                             break
-                        elif event_club_type == 'social_experience':
-                            # Bucket-based memberships don't support social_experience events
-                            error_message = _('Social Experience events are not supported with bucket-based memberships')
+                        elif event_club_type == 'social_experience' and membership.remaining_social_experience < 1:
+                            error_message = _('No Social Experience sessions remaining')
                             quota_issue_found = True
                             break
                 
@@ -887,7 +888,8 @@ class PopcornEventController(http.Controller):
         
         # Create the registration (consumption is now handled automatically in create method)
         try:
-            registration = request.env['event.registration'].sudo().create(registration_vals)
+            with request.env.cr.savepoint():
+                registration = request.env['event.registration'].sudo().create(registration_vals)
             _logger.info(f"[SOCIAL_EXPERIENCE_DEBUG] Registration created: ID={registration.id}, club_type={registration.club_type}, points_consumed={registration.points_consumed}, consumption_state={registration.consumption_state}")
             
             # Process referral if present
@@ -2012,12 +2014,14 @@ class PopcornPortalController(CustomerPortal):
         past_sp = membership._count_used_sessions('spclub', past_only=True)
         past_focus = membership._count_used_sessions('focus_club', past_only=True)
 
-        total_past = past_offline + past_online + past_sp + past_focus
+        past_social = membership._count_used_sessions('social_experience', past_only=True)
+        total_past = past_offline + past_online + past_sp + past_focus + past_social
         total_quota = sum((
             current_plan.quota_offline or 0,
             current_plan.quota_online or 0,
             current_plan.quota_sp or 0,
             current_plan.quota_focus or 0,
+            current_plan.quota_social_experience or 0,
         ))
         total_remaining = max(0, total_quota - total_past)
 

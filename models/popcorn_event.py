@@ -679,6 +679,8 @@ class EventEvent(models.Model):
                 return False
             elif is_focus_club_type(self.club_type) and membership.remaining_focus <= 0:
                 return False
+            elif self.club_type == 'social_experience' and membership.remaining_social_experience <= 0:
+                return False
         elif membership.plan_quota_mode == 'points':
             plan = membership.membership_plan_id
             points_needed = get_plan_points_for_club_type(plan, self.club_type)
@@ -977,15 +979,18 @@ class EventEvent(models.Model):
                     
                     # Move excess registrations to waitlist
                     for reg in excess_registrations:
-                        # Restore membership quota if it was consumed
-                        if reg.membership_id and reg.consumption_state == 'consumed':
+                        keep_reserved_session = (
+                            reg.club_type == 'social_experience'
+                            and reg.membership_id.plan_quota_mode == 'bucket_counts'
+                            and reg.consumption_state == 'consumed'
+                        )
+                        if not keep_reserved_session and reg.membership_id and reg.consumption_state == 'consumed':
                             reg._restore_membership_quota()
-                        
-                        # Mark as draft and add to waitlist
+
                         reg.write({
                             'state': 'draft',
                             'is_on_waitlist': True,
-                            'consumption_state': 'pending',
+                            'consumption_state': 'consumed' if keep_reserved_session else 'pending',
                             'pending_wechat_notification': False,
                         })
                         
@@ -1070,15 +1075,18 @@ class EventEvent(models.Model):
                 
                 # Move excess registrations to waitlist
                 for reg in excess_registrations:
-                    # Restore membership quota if it was consumed
-                    if reg.membership_id and reg.consumption_state == 'consumed':
+                    keep_reserved_session = (
+                        reg.club_type == 'social_experience'
+                        and reg.membership_id.plan_quota_mode == 'bucket_counts'
+                        and reg.consumption_state == 'consumed'
+                    )
+                    if not keep_reserved_session and reg.membership_id and reg.consumption_state == 'consumed':
                         reg._restore_membership_quota()
-                    
-                    # Mark as draft and add to waitlist
+
                     reg.write({
                         'state': 'draft',
                         'is_on_waitlist': True,
-                        'consumption_state': 'pending',
+                        'consumption_state': 'consumed' if keep_reserved_session else 'pending',
                         'pending_wechat_notification': False,
                     })
                     

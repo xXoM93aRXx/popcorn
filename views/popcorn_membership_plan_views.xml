@@ -67,6 +67,7 @@
                                 <field name="quota_online"/>
                                 <field name="quota_sp"/>
                                 <field name="quota_focus"/>
+                                <field name="quota_social_experience"/>
                             </group>
                             
                             <group string="Points Configuration" invisible="quota_mode != 'points'">

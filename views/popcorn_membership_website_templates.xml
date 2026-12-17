@@ -201,6 +201,12 @@
                                                         <span class="popcorn-feature-text"><t t-esc="plan.quota_focus"/> Focus Club Sessions</span>
                                                     </div>
                                                 </t>
+                                                <t t-if="plan.quota_social_experience">
+                                                    <div class="popcorn-feature-item">
+                                                        <i class="fa fa-users popcorn-feature-icon"></i>
+                                                        <span class="popcorn-feature-text"><t t-esc="plan.quota_social_experience"/> Social Experience Sessions</span>
+                                                    </div>
+                                                </t>
                                             </t>
                                             <t t-elif="plan.quota_mode == 'points'">
                                                 <div class="popcorn-feature-item">
@@ -632,6 +638,9 @@
                                             </t>
                                             <t t-if="plan.quota_focus">
                                                 <li><t t-esc="plan.quota_focus"/> Focus Club sessions</li>
+                                            </t>
+                                            <t t-if="plan.quota_social_experience">
+                                                <li><t t-esc="plan.quota_social_experience"/> Social Experience sessions</li>
                                             </t>
                                         </t>
                                         <t t-elif="plan.quota_mode == 'points'">

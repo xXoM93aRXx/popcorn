@@ -3,6 +3,7 @@
 from datetime import timedelta
 
 from odoo import fields
+from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase
 
 
@@ -217,6 +218,43 @@ class TestFocusClub(TransactionCase):
             })
 
         self.assertEqual(membership.remaining_focus, 0)
+
+    def test_social_experience_session_waitlist_and_cancellation(self):
+        plan = self.env['popcorn.membership.plan'].create({
+            'name': 'Social Experience Session Plan',
+            'quota_mode': 'bucket_counts',
+            'quota_social_experience': 1,
+            'price_normal': 100.0,
+        })
+        membership = self._create_membership(plan)
+        first_event = self._create_focus_event('Reserved Social Experience', self.social_tag)
+        next_event = self._create_focus_event('Next Social Experience', self.social_tag, day_offset=8)
+
+        def book(event):
+            return self.env['event.registration'].create({
+                'event_id': event.id,
+                'partner_id': self.partner.id,
+                'membership_id': membership.id,
+                'name': self.partner.name,
+                'state': 'open',
+                'consumption_state': 'consumed',
+            })
+
+        registration = book(first_event)
+        self.assertEqual(registration.consumption_state, 'consumed')
+        self.assertEqual(membership.remaining_social_experience, 0)
+        first_event.write({'seats_limited': True, 'seats_max': 1})
+        registration.action_add_to_waitlist()
+        self.assertTrue(registration.is_on_waitlist)
+        self.assertEqual(membership.remaining_social_experience, 0)
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            book(next_event)
+
+        registration.action_cancel_registration()
+        self.assertEqual(membership.remaining_social_experience, 1)
+        next_registration = book(next_event)
+        self.assertEqual(next_registration.consumption_state, 'consumed')
+        self.assertEqual(membership.remaining_social_experience, 0)
 
     def test_first_timer_coupon_follows_event_setting(self):
         discount = self.partner._get_first_timer_discount_record()

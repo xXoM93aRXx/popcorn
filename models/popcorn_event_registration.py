@@ -447,6 +447,8 @@ class PopcornEventRegistration(models.Model):
                 return False
             elif is_focus_club_type(self.club_type) and membership.remaining_focus <= 0:
                 return False
+            elif self.club_type == 'social_experience' and membership.remaining_social_experience <= 0:
+                return False
         elif membership.plan_quota_mode == 'points':
             points_needed = get_plan_points_for_club_type(
                 membership.membership_plan_id,
@@ -535,8 +537,7 @@ class PopcornEventRegistration(models.Model):
         elif is_focus_club_type(self.club_type):
             return membership.remaining_focus >= 1
         elif self.club_type == 'social_experience':
-            # Bucket-based memberships don't support social_experience events
-            return False
+            return membership.remaining_social_experience >= 1
         
         return False
     
@@ -819,6 +820,7 @@ class PopcornEventRegistration(models.Model):
             'remaining_online',
             'remaining_sp',
             'remaining_focus',
+            'remaining_social_experience',
             'points_remaining',
         ])
         
@@ -918,6 +920,8 @@ class PopcornEventRegistration(models.Model):
         should_lock = False
         if 'event_id' in vals:
             event = self.env['event.event'].browse(vals['event_id'])
+            if not is_import and event.club_type == 'social_experience' and vals['consumption_state'] == 'consumed':
+                vals['consumption_state'] = 'pending'
             # Prevent duplicate bookings: block if an active (non-cancelled) registration already exists
             if event.exists() and not is_import and 'partner_id' in vals:
                 duplicate = self.env['event.registration'].search([
@@ -1082,6 +1086,13 @@ class PopcornEventRegistration(models.Model):
         if not self.club_type:
             return  # No validation needed
         
+        social_bucket_booking = (
+            self.club_type == 'social_experience'
+            and self.membership_id.plan_quota_mode == 'bucket_counts'
+        )
+        if social_bucket_booking and self.state == 'cancel':
+            return
+
         # If using membership, validate it
         if self.membership_id:
             # Check if membership is frozen during event
@@ -1096,6 +1107,9 @@ class PopcornEventRegistration(models.Model):
                     event_date
                 ))
             
+            if social_bucket_booking and self.consumption_state == 'consumed':
+                return
+
             if not self._is_membership_compatible(self.membership_id):
                 raise ValidationError(_('Selected membership is not compatible with this event'))
             
@@ -1106,7 +1120,24 @@ class PopcornEventRegistration(models.Model):
         """Override write to handle state changes and validation"""
         # If changing consumption state to consumed, validate membership
         if vals.get('consumption_state') == 'consumed':
-            for registration in self:
+            social_bookings = self.filtered(
+                lambda reg: reg.club_type == 'social_experience'
+                and reg.membership_id.plan_quota_mode == 'bucket_counts'
+            )
+            new_social_bookings = social_bookings.filtered(lambda reg: reg.consumption_state != 'consumed')
+            for membership, bookings in sorted(
+                new_social_bookings.grouped('membership_id').items(),
+                key=lambda group: group[0].id,
+            ):
+                membership.flush_recordset(['adj_social_experience'])
+                self.env.cr.execute(
+                    "UPDATE popcorn_membership SET adj_social_experience = adj_social_experience WHERE id = %s",
+                    (membership.id,),
+                )
+                membership.invalidate_recordset(['remaining_social_experience'])
+                if membership.remaining_social_experience < len(bookings):
+                    raise ValidationError(_('Insufficient Social Experience sessions for this booking'))
+            for registration in self - social_bookings:
                 if not registration._can_consume_membership():
                     raise UserError(_('Cannot consume membership: insufficient quota'))
         
@@ -1123,10 +1154,33 @@ class PopcornEventRegistration(models.Model):
         original_consumption_states = {reg.id: reg.consumption_state for reg in self}
         # If cancelling from backend, also update consumption_state
         if 'state' in vals and vals['state'] == 'cancel' and not self._context.get('skip_waitlist_promotion'):
+            for registration in self.filtered(
+                lambda reg: reg.club_type == 'social_experience'
+                and reg.membership_id.plan_quota_mode == 'bucket_counts'
+                and reg.state in ('open', 'confirmed')
+                and reg.consumption_state == 'consumed'
+                and not (reg.payment_transaction_id and reg.payment_amount > 0)
+            ):
+                if registration._should_block_quota_refund_for_cancel_window():
+                    registration._apply_attendance_penalty_policy('cancel_window')
             vals['consumption_state'] = 'cancelled'
         
+        if {'membership_id', 'event_id', 'partner_id'}.intersection(vals):
+            previous_social_memberships = self.filtered(lambda reg: reg.club_type == 'social_experience').membership_id
+        else:
+            previous_social_memberships = self.env['popcorn.membership']
+
         result = super().write(vals)
-        
+
+        if {
+            'membership_id', 'event_id', 'partner_id', 'state', 'consumption_state',
+            'is_on_waitlist', 'is_imported', 'is_no_show_attendance', 'quota_penalty_applied',
+        }.intersection(vals):
+            current_social_memberships = self.filtered(lambda reg: reg.club_type == 'social_experience').membership_id
+            (previous_social_memberships | current_social_memberships).invalidate_recordset(
+                ['remaining_social_experience', 'total_clubs_remaining']
+            )
+
         # Consume membership quota when draft registrations are confirmed
         if 'state' in vals:
             new_state = vals['state']
@@ -1299,9 +1353,13 @@ class PopcornEventRegistration(models.Model):
             if not registration.event_id.seats_limited:
                 raise UserError(_('This event does not have limited seats'))
             
-            # Add to waitlist
             registration._add_to_waitlist()
-            
+            if (
+                registration.club_type == 'social_experience'
+                and registration.membership_id.plan_quota_mode == 'bucket_counts'
+            ):
+                registration._consume_membership_quota()
+
             # Log the addition
             registration.message_post(
                 body=_('Manually added to waitlist')
@@ -1523,6 +1581,15 @@ class PopcornEventRegistration(models.Model):
                         '1 Focus Club session was not refunded.'
                     ) % self.event_id.name
                 )
+            elif self.club_type == 'social_experience':
+                if not self.quota_penalty_incident_type or self.quota_penalty_incident_type == 'cancel_window':
+                    membership.adj_social_experience -= 1
+                self.quota_penalty_applied = True
+                membership.invalidate_recordset(['remaining_social_experience'])
+                membership.message_post(
+                    body=_('Attendance policy penalty applied for event "%s": 1 Social Experience session was not refunded.')
+                    % self.event_id.name
+                )
             return True
 
         return False
@@ -1600,8 +1667,10 @@ class PopcornEventRegistration(models.Model):
         """Override unlink to handle membership cleanup"""
         # If registration was consumed, we might want to restore quota
         # This could be implemented based on business rules
+        social_memberships = self.filtered(lambda reg: reg.club_type == 'social_experience').membership_id
         result = super().unlink()
-        
+        social_memberships.invalidate_recordset(['remaining_social_experience', 'total_clubs_remaining'])
+
         # Clear UI caches to ensure fresh data
         self.env['ir.ui.view'].clear_caches()
         

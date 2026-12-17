@@ -273,7 +273,8 @@
                                 </div>
                                 <div class="popcorn-event-detail-row">
                                     <span class="popcorn-event-detail-label" t-translation="on">Note:</span>
-                                    <span class="popcorn-event-detail-value" t-translation="on">No membership quota consumed until confirmed</span>
+                                    <span t-if="registration.consumption_state == 'consumed' and best_membership.plan_quota_mode != 'unlimited' and event_club_type != 'free_for_members'" class="popcorn-event-detail-value">Membership quota reserved while you’re on the waitlist</span>
+                                    <span t-else="" class="popcorn-event-detail-value">You’ll be notified if a seat opens</span>
                                 </div>
                             </t>
                             <t t-else="">

@@ -603,6 +603,9 @@
                                                                          <span t-if="membership.remaining_focus > 0" class="badge bg-secondary">
                                                                              <i class="fa fa-bullseye"></i> <span t-esc="membership.remaining_focus"/> <span t-translation="on">focus</span>
                                                                          </span>
+                                                                         <span t-if="membership.remaining_social_experience > 0" class="badge bg-secondary">
+                                                                             <i class="fa fa-users"></i> <span t-esc="membership.remaining_social_experience"/> <span t-translation="on">Social Experience</span>
+                                                                         </span>
                                                                      </div>
                                                                  </t>
                                                                  <t t-elif="membership.plan_quota_mode == 'points'">
@@ -819,6 +822,9 @@
                                                      <span t-if="membership.remaining_focus > 0">
                                                          <i class="fa fa-bullseye"></i> <span t-esc="membership.remaining_focus"/> focus
                                                      </span>
+                                                     <span t-if="membership.remaining_social_experience > 0">
+                                                         <i class="fa fa-users"></i> <span t-esc="membership.remaining_social_experience"/> Social Experience
+                                                     </span>
                                                  </div>
                                              </t>
                                              <t t-elif="membership.plan_quota_mode == 'points'">
@@ -885,6 +891,9 @@
                                                                          </t>
                                                                          <t t-if="option['plan'].quota_focus">
                                                                              <li><i class="fa fa-bullseye"></i> <span t-esc="option['plan'].quota_focus"/> Focus Club sessions</li>
+                                                                         </t>
+                                                                         <t t-if="option['plan'].quota_social_experience">
+                                                                             <li><i class="fa fa-users"></i> <span t-esc="option['plan'].quota_social_experience"/> Social Experience sessions</li>
                                                                          </t>
                                                                      </t>
                                                                      <t t-elif="option['plan'].quota_mode == 'points'">
