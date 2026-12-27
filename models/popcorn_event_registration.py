@@ -1130,6 +1130,30 @@ class PopcornEventRegistration(models.Model):
         
         return registration
     
+    def _update_mail_schedulers(self):
+        if not self.env.context.get('popcorn_defer_event_confirmation'):
+            return super()._update_mail_schedulers()
+
+    def _schedule_event_confirmation_after_commit(self):
+        registrations = self.filtered(lambda registration: registration.state == 'open')
+        if not registrations:
+            return
+
+        registration_ids = registrations.ids
+        registry = self.env.registry
+        user_id = self.env.uid
+        context = dict(self.env.context, popcorn_defer_event_confirmation=False)
+
+        def send_confirmation():
+            try:
+                with registry.cursor() as mail_cr:
+                    env = api.Environment(mail_cr, user_id, context)
+                    env['event.registration'].sudo().browse(registration_ids).exists()._update_mail_schedulers()
+            except Exception:
+                _logger.exception('Could not send event confirmation for registrations %s', registration_ids)
+
+        self.env.cr.postcommit.add(send_confirmation)
+
     def _post_create_validation(self):
         """Post-create validation and auto-selection"""
         self.ensure_one()

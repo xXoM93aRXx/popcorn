@@ -844,31 +844,6 @@ class PopcornEventController(http.Controller):
             event_club_type = 'regular_offline'  # Default fallback
             _logger.info(f"[SOCIAL_EXPERIENCE_DEBUG] No event_club_type found, using default: {event_club_type}")
         
-        # Handle membership activation for pending policies
-        if best_membership.state == 'pending':
-            policy = best_membership.membership_plan_id.activation_policy
-            if policy == 'first_attendance':
-                # Set activation date to event date (not current date)
-                event_date = event.date_begin.date() if event.date_begin else fields.Date.today()
-                best_membership.write({
-                    'state': 'active',
-                    'activation_date': event_date
-                })
-                best_membership.message_post(
-                    body=_('Membership activated upon first attendance for event: %s') % event.name
-                )
-            elif policy == 'immediate':
-                best_membership.write({
-                    'state': 'active',
-                    'activation_date': fields.Date.today()
-                })
-                best_membership.message_post(
-                    body=_('Membership auto-activated during registration for event: %s') % event.name
-                )
-        
-        # Check and log contract signature status if contract exists
-        self._log_contract_signature_status(best_membership, event)
-        
         # Auto-create the registration with membership details
         # Note: state will be set by the model's create() method based on availability
         # It creates as 'draft' first, then promotes to 'open' if seats available
@@ -889,7 +864,37 @@ class PopcornEventController(http.Controller):
         # Create the registration (consumption is now handled automatically in create method)
         try:
             with request.env.cr.savepoint():
-                registration = request.env['event.registration'].sudo().create(registration_vals)
+                # Handle membership activation for pending policies
+                if best_membership.state == 'pending':
+                    policy = best_membership.membership_plan_id.activation_policy
+                    if policy == 'first_attendance':
+                        # Set activation date to event date (not current date)
+                        event_date = event.date_begin.date() if event.date_begin else fields.Date.today()
+                        best_membership.write({
+                            'state': 'active',
+                            'activation_date': event_date
+                        })
+                        best_membership.message_post(
+                            body=_('Membership activated upon first attendance for event: %s') % event.name
+                        )
+                    elif policy == 'immediate':
+                        best_membership.write({
+                            'state': 'active',
+                            'activation_date': fields.Date.today()
+                        })
+                        best_membership.message_post(
+                            body=_('Membership auto-activated during registration for event: %s') % event.name
+                        )
+
+                # Check and log contract signature status if contract exists
+                self._log_contract_signature_status(best_membership, event)
+
+                registration = request.env['event.registration'].sudo().with_context(
+                    popcorn_defer_event_confirmation=True,
+                ).create(registration_vals)
+                if registration.state in ('open', 'confirmed') or registration.is_on_waitlist:
+                    registration._consume_membership_quota()
+            registration._schedule_event_confirmation_after_commit()
             _logger.info(f"[SOCIAL_EXPERIENCE_DEBUG] Registration created: ID={registration.id}, club_type={registration.club_type}, points_consumed={registration.points_consumed}, consumption_state={registration.consumption_state}")
             
             # Process referral if present
