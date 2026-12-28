@@ -1,0 +1,557 @@
+{
+  "types": {
+    "curious_kernel": {
+      "name": "The Curious Kernel",
+      "primary_color": "#E8B749",
+      "description": "You planted a little seed of curiosity, now it's growth potential is lmitless. Your journey has only just begun. We can't wait to see where you go from here!"
+    },
+    "renaissance_soul": {
+      "name": "The Renaissance Soul",
+      "primary_color": "#C39B45",
+      "description": "Versatile, open-minded and intellectually insatiable, you belong to Popcorn Club's most intellectually diverse personality type, demonstrating that curiosity has become a way of life for you. Your fascination with so many different aspects of life is precisely what makes you such a fascinating person yourself."
+    },
+    "curious_explorer": {
+      "name": "The Curious Explorer",
+      "primary_color": "#36745E",
+      "description": "You've been sampling life's intellectual buffet, discovering fascinating ideas without committing to a single favourite. Will you eventually find one subject you simply can't get enough of, or will variety itself become your greatest passion?"
+    },
+    "mind_detective": {
+      "name": "The Mind Detective",
+      "primary_color": "#7851A9",
+      "description": "While others explored the world around them, you were particularly fascinated by the world within us. Your interest in human behaviour, our hidden motivations, emotional complexities and relationships reveals a thoughtful desire to truly understand people."
+    },
+    "cinephile": {
+      "name": "The Cinephile",
+      "primary_color": "#B6223D",
+      "description": "Why live just one life when cinema offers you thousands? Your fascination with films, characters and storytelling allows you to borrow other people's eyes, explore unfamiliar realities and return to your own life with a slightly different perspective. That's a superpower, and what you do with it is up to you."
+    },
+    "level_up_artist": {
+      "name": "The Level-Up Artist",
+      "primary_color": "#DD772F",
+      "description": "You see yourself as a masterpiece in progress, constantly collecting new skills, sharpening your abilities and adding new tools to your personal toolbox. Your ambition isn't simply to know more, but to become more capable, confident and extraordinary, a true lifelong learner and a paragon of personal development."
+    },
+    "strategist": {
+      "name": "The Strategist",
+      "primary_color": "#25805C",
+      "description": "You followed the money, the power and the big ideas that make the business world tick. With your analytical curiosity and appetite for understanding how opportunities are created, you're fascinated by the machinery behind success, not just the shiny results.Perhaps the next big opportunity you discover will be one you create yourself."
+    },
+    "connector": {
+      "name": "The Connector",
+      "primary_color": "#D05C8A",
+      "description": "You've been exploring one of humanity's greatest superpowers: the ability to make another person feel understood. Your fascination with language, self-expression and communication reveals someone who appreciates that the right words can open doors, build friendships and even change lives. The world could use a few more people who know how to turn strangers into friends."
+    },
+    "big_thinker": {
+      "name": "The Big Thinker",
+      "primary_color": "#344C8C",
+      "description": "You seem to have a healthy allergy to easy answers, gravitating towards life's big questions about society, morality, politics and philosophy. Independent-minded and intellectually courageous, you understand that questioning the world is often the first step towards making it better."
+    },
+    "playmaker": {
+      "name": "The Playmaker",
+      "primary_color": "#D2A027",
+      "description": "Who says an intelligent mind has to be a serious one, anyway? Your appetite for clever challenges, strategic games and friendly competition reveals a playful intellect that finds joy in outsmarting problems, exercising creativity and connecting with others through laughter. Never lose your wonderfully unserious approach to the very serious business of learning."
+    },
+    "culture_collector": {
+      "name": "The Culture Collector",
+      "primary_color": "#9C523C",
+      "description": "You've been collecting something far more precious than possessions: glimpses into humanity's extraordinary creative imagination. Through art, literature, music and cultural history, you've been cultivating a rich inner world filled with beauty, stories and perspectives from across the ages. The more you enrich your inner world, the more interesting a person you bring into the outer one."
+    },
+    "future_nerd": {
+      "name": "The Future Nerd",
+      "primary_color": "#298DA6",
+      "description": "While some people are still trying to make sense of today, your curiosity is already hurtling towards tomorrow. Your fascination with science, technology and innovation reveals a forward-thinking mind that finds excitement in the almost unimaginable possibilities of our future. Who knows? Perhaps the future you're so fascinated by will have a little of your own imagination woven into it."
+    },
+    "life_enthusiast": {
+      "name": "The Life Enthusiast",
+      "primary_color": "#E17248",
+      "description": "You seem to understand that life is not just a puzzle to be solved, but a delicious experience to be savoured. Your fascination with travel, lifestyles and new experiences reveals someone who's genuinely curious about how colourful, adventurous and enjoyable life can be. "
+    },
+    "character_detective": {
+      "name": "The Character Detective",
+      "primary_color": "#B6223D",
+      "description": "For you, the investigation doesn't end when the movie credits roll; that's often when it begins. Your twin fascinations with cinema and psychology allow you to uncover the hidden emotional worlds of fictional characters and discover surprisingly human truths about ourselves. And the biggest plot twist? The character you've been getting to know might just be yourself."
+    },
+    "life_architect": {
+      "name": "The Life Architect",
+      "primary_color": "#DD772F",
+      "description": "Your most fascinating lifelong project appears to be yourself. Combining a curiosity about the psychological forces that have shaped you with a determination to develop your own potential, you're exploring both who you are and who you have the power to become. The blueprints are yours. What will you build next?"
+    },
+    "human_strategist": {
+      "name": "The Human Strategist",
+      "primary_color": "#25805C",
+      "description": "Behind every balance sheet, business empire and brilliant strategy, you've noticed something fascinating: a wonderfully complicated human being. Your dual interest in business and psychology gives you a distinctive perspective on the interplay between cold logic, human emotion and ambition. Numbers might tell you what happened, but understanding people can help you figure out why."
+    },
+    "deep_thinker": {
+      "name": "The Deep Thinker",
+      "primary_color": "#344C8C",
+      "description": "Your curiosity takes you from the depths of the human psyche to the biggest questions about our collective existence. You're fascinated not only by what makes us human, but by what we do with our humanity, revealing a beautifully introspective and philosophical mind. Some questions are worth asking not because they'll give us answers, but because they'll change who we are."
+    },
+    "double_agent": {
+      "name": "The Double Agent",
+      "primary_color": "#41758A",
+      "description": "You've been leading an intellectual double life, with two fascinating worlds competing for your curiosity and neither quite managing to win. Your unusual combination of passions gives you a wonderfully distinctive perspective, allowing you to make connections that others might never even consider. "
+    },
+    "original": {
+      "name": "Popcorn Original",
+      "primary_color": "#C90000",
+      "description": ""
+    }
+  },
+  "families": {
+    "Psychology & Relationships": [
+      "Psychology",
+      "Dating & Relationships"
+    ],
+    "Film & Pop Culture": [
+      "Film & TV",
+      "Pop Culture"
+    ],
+    "Career & Growth": [
+      "Career Skills",
+      "Personal Development",
+      "Life Skills"
+    ],
+    "Business & Finance": [
+      "Business & Finance",
+      "Business Deep Dive"
+    ],
+    "Communication": [
+      "Social Skills",
+      "Public Speaking",
+      "Communication Skills",
+      "Language"
+    ],
+    "Big Ideas & Society": [
+      "Debate",
+      "Philosophy",
+      "Sociology",
+      "World News & Politics"
+    ],
+    "Gaming": [
+      "Gaming"
+    ],
+    "Arts & Culture": [
+      "Cultural History",
+      "Music",
+      "Literature",
+      "Art History",
+      "Art",
+      "Writing Workshop"
+    ],
+    "Tech & Science": [
+      "Tech & Tech News",
+      "Digital Culture",
+      "Science"
+    ],
+    "Lifestyle & Travel": [
+      "Lifestyle",
+      "Travel"
+    ]
+  },
+  "rules": [
+    [
+      "Curious Kernel",
+      "curious_kernel",
+      [
+        [
+          "clubs",
+          "le",
+          4,
+          null,
+          null
+        ]
+      ]
+    ],
+    [
+      "Popcorn Original",
+      "original",
+      [
+        [
+          "tagged",
+          "lt",
+          3,
+          null,
+          null
+        ]
+      ]
+    ],
+    [
+      "Renaissance Soul",
+      "renaissance_soul",
+      [
+        [
+          "tagged",
+          "ge",
+          15,
+          null,
+          null
+        ],
+        [
+          "tags",
+          "ge",
+          10,
+          null,
+          null
+        ],
+        [
+          "families",
+          "ge",
+          7,
+          null,
+          null
+        ],
+        [
+          "top_share",
+          "le",
+          25,
+          null,
+          null
+        ]
+      ]
+    ],
+    [
+      "Curious Explorer by breadth",
+      "curious_explorer",
+      [
+        [
+          "tagged",
+          "ge",
+          8,
+          null,
+          null
+        ],
+        [
+          "families",
+          "ge",
+          5,
+          null,
+          null
+        ],
+        [
+          "top_share",
+          "le",
+          30,
+          null,
+          null
+        ],
+        [
+          "top_two_share",
+          "le",
+          55,
+          null,
+          null
+        ]
+      ]
+    ],
+    [
+      "The Character Detective",
+      "character_detective",
+      [
+        [
+          "runner_up_votes",
+          "ge",
+          2,
+          null,
+          null
+        ],
+        [
+          "runner_up_ratio",
+          "ge",
+          75,
+          null,
+          null
+        ],
+        [
+          "runner_up_ahead",
+          "eq",
+          1,
+          null,
+          null
+        ],
+        [
+          "leading_pair",
+          "eq",
+          0,
+          "Psychology & Relationships",
+          "Film & Pop Culture"
+        ]
+      ]
+    ],
+    [
+      "The Life Architect",
+      "life_architect",
+      [
+        [
+          "runner_up_votes",
+          "ge",
+          2,
+          null,
+          null
+        ],
+        [
+          "runner_up_ratio",
+          "ge",
+          75,
+          null,
+          null
+        ],
+        [
+          "runner_up_ahead",
+          "eq",
+          1,
+          null,
+          null
+        ],
+        [
+          "leading_pair",
+          "eq",
+          0,
+          "Psychology & Relationships",
+          "Career & Growth"
+        ]
+      ]
+    ],
+    [
+      "The Human Strategist",
+      "human_strategist",
+      [
+        [
+          "runner_up_votes",
+          "ge",
+          2,
+          null,
+          null
+        ],
+        [
+          "runner_up_ratio",
+          "ge",
+          75,
+          null,
+          null
+        ],
+        [
+          "runner_up_ahead",
+          "eq",
+          1,
+          null,
+          null
+        ],
+        [
+          "leading_pair",
+          "eq",
+          0,
+          "Psychology & Relationships",
+          "Business & Finance"
+        ]
+      ]
+    ],
+    [
+      "The Deep Thinker",
+      "deep_thinker",
+      [
+        [
+          "runner_up_votes",
+          "ge",
+          2,
+          null,
+          null
+        ],
+        [
+          "runner_up_ratio",
+          "ge",
+          75,
+          null,
+          null
+        ],
+        [
+          "runner_up_ahead",
+          "eq",
+          1,
+          null,
+          null
+        ],
+        [
+          "leading_pair",
+          "eq",
+          0,
+          "Psychology & Relationships",
+          "Big Ideas & Society"
+        ]
+      ]
+    ],
+    [
+      "Other close pair",
+      "double_agent",
+      [
+        [
+          "runner_up_votes",
+          "ge",
+          2,
+          null,
+          null
+        ],
+        [
+          "runner_up_ratio",
+          "ge",
+          75,
+          null,
+          null
+        ],
+        [
+          "runner_up_ahead",
+          "eq",
+          1,
+          null,
+          null
+        ]
+      ]
+    ],
+    [
+      "Curious Explorer by tie",
+      "curious_explorer",
+      [
+        [
+          "tie",
+          "eq",
+          1,
+          null,
+          null
+        ]
+      ]
+    ],
+    [
+      "Psychology & Relationships",
+      "mind_detective",
+      [
+        [
+          "leading_family",
+          "eq",
+          0,
+          "Psychology & Relationships",
+          null
+        ]
+      ]
+    ],
+    [
+      "Film & Pop Culture",
+      "cinephile",
+      [
+        [
+          "leading_family",
+          "eq",
+          0,
+          "Film & Pop Culture",
+          null
+        ]
+      ]
+    ],
+    [
+      "Career & Growth",
+      "level_up_artist",
+      [
+        [
+          "leading_family",
+          "eq",
+          0,
+          "Career & Growth",
+          null
+        ]
+      ]
+    ],
+    [
+      "Business & Finance",
+      "strategist",
+      [
+        [
+          "leading_family",
+          "eq",
+          0,
+          "Business & Finance",
+          null
+        ]
+      ]
+    ],
+    [
+      "Communication",
+      "connector",
+      [
+        [
+          "leading_family",
+          "eq",
+          0,
+          "Communication",
+          null
+        ]
+      ]
+    ],
+    [
+      "Big Ideas & Society",
+      "big_thinker",
+      [
+        [
+          "leading_family",
+          "eq",
+          0,
+          "Big Ideas & Society",
+          null
+        ]
+      ]
+    ],
+    [
+      "Gaming",
+      "playmaker",
+      [
+        [
+          "leading_family",
+          "eq",
+          0,
+          "Gaming",
+          null
+        ]
+      ]
+    ],
+    [
+      "Arts & Culture",
+      "culture_collector",
+      [
+        [
+          "leading_family",
+          "eq",
+          0,
+          "Arts & Culture",
+          null
+        ]
+      ]
+    ],
+    [
+      "Tech & Science",
+      "future_nerd",
+      [
+        [
+          "leading_family",
+          "eq",
+          0,
+          "Tech & Science",
+          null
+        ]
+      ]
+    ],
+    [
+      "Lifestyle & Travel",
+      "life_enthusiast",
+      [
+        [
+          "leading_family",
+          "eq",
+          0,
+          "Lifestyle & Travel",
+          null
+        ]
+      ]
+    ],
+    [
+      "Fallback",
+      "original",
+      []
+    ]
+  ]
+}

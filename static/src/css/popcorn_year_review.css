@@ -1,0 +1,732 @@
+body.o_popcorn_year_review_open {
+    overflow: hidden;
+}
+
+.o_popcorn_year_review {
+    --popcorn-year-review-red: #e60000;
+    --popcorn-year-review-red-dark: #cc0000;
+    --popcorn-year-review-black: #101010;
+    position: fixed;
+    inset: 0;
+    z-index: 1080;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: rgba(16, 16, 16, 0.64);
+    backdrop-filter: blur(4px);
+    animation: popcorn-year-review-overlay-in 320ms ease-out both;
+}
+
+.o_popcorn_year_review_panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(51.25rem, 100%);
+    max-height: calc(100dvh - 3rem);
+    min-height: min(42.5rem, calc(100dvh - 3rem));
+    overflow: hidden;
+    color: #fff;
+    background: transparent;
+}
+
+.o_popcorn_year_review_header {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.5rem 0.5rem;
+}
+
+.o_popcorn_year_review_close {
+    position: static;
+    z-index: 2;
+    flex: 0 0 2.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    color: #fff;
+    font-size: 2rem;
+    line-height: 1;
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+}
+
+.o_popcorn_year_review_close:hover,
+.o_popcorn_year_review_close:focus-visible {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.o_popcorn_year_review_close:focus-visible,
+.o_popcorn_year_review_actions .btn:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.o_popcorn_year_review_step {
+    position: relative;
+    display: none;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    color: var(--popcorn-year-review-black);
+    isolation: isolate;
+}
+
+.o_popcorn_year_review_stage {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    isolation: isolate;
+}
+
+.o_popcorn_year_review_stage::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("../images/popcorn-year-review-outline.png") center / contain no-repeat;
+    content: "";
+    pointer-events: none;
+    animation: popcorn-year-review-shape-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.o_popcorn_year_review_step.is-active {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(17.5rem, 1.1fr);
+    align-items: center;
+    padding: clamp(4.375rem, 10vw, 6.25rem) clamp(6rem, 15vw, 9.375rem);
+}
+
+.o_popcorn_year_review_step.is-active.is-forward {
+    animation: popcorn-year-review-step-forward 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.o_popcorn_year_review_step.is-active.is-backward {
+    animation: popcorn-year-review-step-backward 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.o_popcorn_year_review_media {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow: visible;
+    background: transparent;
+}
+
+.o_popcorn_year_review_media img {
+    width: 100%;
+    height: 100%;
+    max-height: min(48dvh, 27.5rem);
+    object-fit: contain;
+}
+
+.o_popcorn_year_review_step.is-active .o_popcorn_year_review_media img {
+    animation: popcorn-year-review-host-in 620ms 90ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.o_popcorn_year_review_content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 1.25rem;
+    text-shadow: none;
+}
+
+.o_popcorn_year_review_step--no-media .o_popcorn_year_review_content {
+    grid-column: 1 / -1;
+    max-width: 32.5rem;
+    margin: auto;
+}
+
+.o_popcorn_year_review_year {
+    margin: 0 0 0.5rem;
+    color: var(--popcorn-year-review-red);
+    font-size: 2.25rem;
+    font-weight: 900;
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: 0.06em;
+    line-height: 1;
+}
+
+.o_popcorn_year_review_slide_name {
+    margin: 0 0 0.35em;
+    color: var(--popcorn-year-review-red);
+    font-size: 0.8rem;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.o_popcorn_year_review_topics .o_popcorn_year_review_list_item span {
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+.o_popcorn_year_review_content h2 {
+    margin: 0 0 1rem;
+    font-size: clamp(32px, 5vw, 54px);
+    line-height: 1;
+}
+
+.o_popcorn_year_review_text {
+    margin: 0 0 1.75rem;
+    font-size: 18px;
+    line-height: 1.45;
+    white-space: pre-line;
+}
+
+.o_popcorn_year_review_hero_metric {
+    display: flex;
+    flex-direction: column;
+}
+
+.o_popcorn_year_review_hero_metric strong {
+    font-size: clamp(72px, 15vw, 128px);
+    line-height: 0.9;
+}
+
+.o_popcorn_year_review_hero_metric span {
+    margin-top: 0.5rem;
+    font-size: 20px;
+}
+
+.o_popcorn_year_review_list {
+    display: grid;
+    gap: 0.625rem;
+}
+
+.o_popcorn_year_review_list_item {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(16, 16, 16, 0.22);
+}
+
+.o_popcorn_year_review_ranked_list {
+    grid-template-columns: minmax(0, max-content) max-content;
+    column-gap: 0.6em;
+    font-size: 1.15rem;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    align-self: center;
+    text-align: start;
+}
+
+.o_popcorn_year_review_ranked_list:has(img) {
+    grid-template-columns: 2em minmax(0, max-content) max-content;
+}
+
+.o_popcorn_year_review_ranked_list > .o_popcorn_year_review_list_item {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    column-gap: inherit;
+}
+
+.o_popcorn_year_review_ranked_list img {
+    inline-size: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 50%;
+}
+
+.o_popcorn_year_review_ranked_list span {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.o_popcorn_year_review_ranked_list strong {
+    justify-self: end;
+    font-variant-numeric: tabular-nums;
+}
+
+.o_popcorn_year_review_attendance {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+}
+
+.o_popcorn_year_review_attendance > div {
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem 0 0.5rem 1rem;
+    border-left: 3px solid var(--popcorn-year-review-red);
+}
+
+.o_popcorn_year_review_attendance strong {
+    font-size: 30px;
+}
+
+.o_popcorn_year_review_badges {
+    align-self: center;
+    max-inline-size: 22rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+}
+
+.o_popcorn_year_review_badges--loop {
+    mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+}
+
+.o_popcorn_year_review_badges::-webkit-scrollbar {
+    display: none;
+}
+
+.o_popcorn_year_review_badge_track,
+.o_popcorn_year_review_badge_group {
+    display: flex;
+    inline-size: max-content;
+}
+
+.o_popcorn_year_review_badge_group {
+    gap: 0.5rem;
+    padding-inline-end: 0.5rem;
+}
+
+.o_popcorn_year_review_badges--loop .o_popcorn_year_review_badge_track {
+    animation: popcorn-year-review-badge-scroll 12s linear 480ms infinite;
+}
+
+.o_popcorn_year_review_badges:is(:hover, :focus-within, :active) .o_popcorn_year_review_badge_track {
+    animation: none;
+}
+
+@keyframes popcorn-year-review-badge-scroll {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.o_popcorn_year_review_badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 5rem;
+    justify-content: center;
+    overflow-wrap: anywhere;
+    gap: 0.5rem;
+    text-align: center;
+}
+
+.o_popcorn_year_review_badge img {
+    width: 4.5rem;
+    height: 4.5rem;
+    object-fit: contain;
+}
+
+.o_popcorn_year_review_empty {
+    font-size: 20px;
+    opacity: 0.72;
+}
+
+.o_popcorn_year_review_actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1.125rem 1.5rem 1.5rem;
+}
+
+.o_popcorn_year_review_actions .btn {
+    min-width: 7rem;
+    min-height: 2.75rem;
+    color: var(--popcorn-year-review-black);
+    background: #fff;
+    border: 3px solid var(--popcorn-year-review-red);
+    border-radius: 999px;
+    box-shadow: 0 5px 0 var(--popcorn-year-review-red-dark), 0 10px 20px rgba(0, 0, 0, 0.18);
+    transition: background-color 160ms ease-out, border-color 160ms ease-out, transform 120ms ease-out;
+    touch-action: manipulation;
+}
+
+.o_popcorn_year_review_actions .btn:active {
+    transform: scale(0.97);
+}
+
+.o_popcorn_year_review_actions .btn-light {
+    color: #fff;
+    background: var(--popcorn-year-review-red);
+    border-color: var(--popcorn-year-review-red);
+}
+
+.o_popcorn_year_review_actions .btn-light:hover,
+.o_popcorn_year_review_actions .btn-light:focus-visible,
+.o_popcorn_year_review_actions .btn:hover,
+.o_popcorn_year_review_actions .btn:focus-visible {
+    color: #fff;
+    background: var(--popcorn-year-review-red-dark);
+    border-color: var(--popcorn-year-review-red-dark);
+}
+
+@keyframes popcorn-year-review-shape-in {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes popcorn-year-review-host-in {
+    from {
+        opacity: 0;
+        transform: translateY(8%) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes popcorn-year-review-overlay-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes popcorn-year-review-step-forward {
+    from {
+        opacity: 0;
+        transform: translate3d(5%, 0, 0);
+    }
+}
+
+@keyframes popcorn-year-review-step-backward {
+    from {
+        opacity: 0;
+        transform: translate3d(-5%, 0, 0);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .o_popcorn_year_review {
+        padding: 0;
+    }
+
+    .o_popcorn_year_review_panel {
+        width: min(100%, 34rem);
+        max-height: 100dvh;
+        min-height: 0;
+    }
+
+    .o_popcorn_year_review_stage {
+        flex: 0 1 auto;
+        aspect-ratio: 2 / 3;
+    }
+
+    .o_popcorn_year_review_header {
+        flex: 0 0 auto;
+        padding: max(1dvh, env(safe-area-inset-top)) 4vw 0;
+    }
+
+    .o_popcorn_year_review_step {
+        flex: 1 1 auto;
+        overflow: hidden;
+    }
+
+    .o_popcorn_year_review_stage::before {
+        background-position: center center;
+        background-size: cover;
+    }
+
+    .o_popcorn_year_review_step.is-active {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+        padding: 0;
+    }
+
+    .o_popcorn_year_review_media {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        flex: 0 1 42%;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        padding: 0;
+        overflow: visible;
+    }
+
+    .o_popcorn_year_review_media img {
+        width: 70%;
+        height: auto;
+        max-height: 125%;
+        object-position: center bottom;
+        translate: 0 22%;
+        mask-image: linear-gradient(to bottom, black 78%, transparent);
+    }
+
+    .o_popcorn_year_review_content {
+        align-items: center;
+        justify-content: center;
+        flex: 1 1 0;
+        width: 100%;
+        max-width: 48%;
+        min-height: 0;
+        margin-inline: auto;
+        overflow: hidden;
+        padding: 0;
+        text-align: center;
+    }
+
+    .o_popcorn_year_review_content > * {
+        width: 100%;
+        margin-inline: auto;
+    }
+
+    .o_popcorn_year_review_step--no-media .o_popcorn_year_review_content {
+        flex: 0 1 65%;
+        max-width: 68vw;
+        margin-block: 0;
+    }
+
+    .o_popcorn_year_review_year {
+        margin-bottom: 0.35em;
+        font-size: clamp(1.5rem, 6vw, 2rem);
+    }
+
+    .o_popcorn_year_review_content h2 {
+        margin-bottom: 0.3em;
+        font-size: clamp(1.35rem, 6vw, 1.75rem);
+        line-height: 1.02;
+    }
+
+    .o_popcorn_year_review_text {
+        margin-bottom: 0.6em;
+        font-size: clamp(0.75rem, 3.2vw, 0.95rem);
+        line-height: 1.25;
+    }
+
+    .o_popcorn_year_review_hero_metric strong {
+        font-size: clamp(3.5rem, 18vw, 5.5rem);
+    }
+
+    .o_popcorn_year_review_hero_metric span {
+        margin-top: 0.25em;
+        font-size: clamp(0.9rem, 4vw, 1.1rem);
+    }
+
+    .o_popcorn_year_review_list {
+        gap: 0.25rem;
+    }
+
+    .o_popcorn_year_review_content > .o_popcorn_year_review_ranked_list {
+        inline-size: fit-content;
+        max-inline-size: 72%;
+        min-block-size: 0;
+        overflow-y: auto;
+        scrollbar-width: none;
+    }
+
+    .o_popcorn_year_review_content > .o_popcorn_year_review_topics {
+        max-inline-size: 58%;
+        font-size: 1rem;
+        column-gap: 0.4em;
+    }
+
+    .o_popcorn_year_review_ranked_list::-webkit-scrollbar {
+        display: none;
+    }
+
+    .o_popcorn_year_review_ranked_list > .o_popcorn_year_review_list_item {
+        padding-block: 0.25em;
+    }
+
+    .o_popcorn_year_review_list_item {
+        gap: 0.75rem;
+        padding: 0.45rem 0;
+    }
+
+    .o_popcorn_year_review_content > .o_popcorn_year_review_attendance {
+        max-inline-size: 72%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.35rem;
+    }
+
+    .o_popcorn_year_review_attendance > div {
+        padding: 0.3rem 0.2rem;
+    }
+
+    .o_popcorn_year_review_attendance span {
+        font-size: 0.85rem;
+        overflow-wrap: normal;
+        word-break: normal;
+        hyphens: none;
+    }
+
+    .o_popcorn_year_review_attendance strong {
+        font-size: 1.6rem;
+    }
+
+    .o_popcorn_year_review_content > .o_popcorn_year_review_badges {
+        max-inline-size: 68%;
+    }
+
+    .o_popcorn_year_review_badge img {
+        width: 3.6rem;
+        height: 3.6rem;
+    }
+
+    .o_popcorn_year_review_actions {
+        position: relative;
+        z-index: 3;
+        align-items: flex-start;
+        justify-content: center;
+        flex: 0 0 15%;
+        gap: 4vw;
+        padding: 0;
+    }
+
+    .o_popcorn_year_review_stage:has(.o_popcorn_year_review_step--no-media.is-active) .o_popcorn_year_review_actions {
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: 0;
+        block-size: 15%;
+    }
+
+    .o_popcorn_year_review_actions .btn {
+        flex: 0 1 30vw;
+        min-width: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .o_popcorn_year_review_step.is-active {
+        --review-reveal-delay: 160ms;
+    }
+
+    .o_popcorn_year_review_step.is-active:has(.o_popcorn_year_review_media) {
+        --review-reveal-delay: 280ms;
+    }
+
+    .o_popcorn_year_review_step.is-active .o_popcorn_year_review_content > :not(.o_popcorn_year_review_list, .o_popcorn_year_review_attendance) {
+        animation: popcorn-year-review-reveal 280ms ease-out calc(var(--review-reveal-delay) + var(--review-item-delay, 0ms)) both;
+    }
+
+    .o_popcorn_year_review_step.is-active .o_popcorn_year_review_content > h2 {
+        --review-item-delay: 70ms;
+    }
+
+    .o_popcorn_year_review_step.is-active .o_popcorn_year_review_content > h2 ~ :not(.o_popcorn_year_review_list, .o_popcorn_year_review_attendance) {
+        --review-item-delay: 120ms;
+    }
+
+    .o_popcorn_year_review_step.is-active :is(.o_popcorn_year_review_list, .o_popcorn_year_review_attendance) > div {
+        animation: popcorn-year-review-reveal 280ms ease-out calc(var(--review-reveal-delay) + 120ms + var(--review-row-delay, 0ms)) both;
+    }
+
+    .o_popcorn_year_review_step.is-active :is(.o_popcorn_year_review_list, .o_popcorn_year_review_attendance) > div:nth-child(2) {
+        --review-row-delay: 50ms;
+    }
+
+    .o_popcorn_year_review_step.is-active :is(.o_popcorn_year_review_list, .o_popcorn_year_review_attendance) > div:nth-child(3) {
+        --review-row-delay: 100ms;
+    }
+
+    .o_popcorn_year_review_step.is-active :is(.o_popcorn_year_review_list, .o_popcorn_year_review_attendance) > div:nth-child(n + 4) {
+        --review-row-delay: 150ms;
+    }
+
+    .o_popcorn_year_review_done:not(.d-none) {
+        animation: popcorn-year-review-done-pulse 400ms ease-in-out 1100ms;
+    }
+}
+
+@keyframes popcorn-year-review-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(0.35em);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes popcorn-year-review-done-pulse {
+    50% {
+        transform: scale(1.06);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_popcorn_year_review_badges--loop .o_popcorn_year_review_badge_track {
+        animation: none;
+    }
+
+    .o_popcorn_year_review_badge_group[aria-hidden="true"] {
+        display: none;
+    }
+
+    .o_popcorn_year_review,
+    .o_popcorn_year_review_step.is-active,
+    .o_popcorn_year_review_stage::before,
+    .o_popcorn_year_review_step.is-active .o_popcorn_year_review_media img {
+        animation: none;
+    }
+
+    .o_popcorn_year_review_actions .btn {
+        transition: none;
+    }
+}
+
+.o_popcorn_year_review_actions.has-report-options {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    gap: .4rem;
+    padding-inline: .75rem;
+}
+
+.o_popcorn_year_review_report_options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .4rem;
+    inline-size: min(100%, 21rem);
+    margin: 0;
+}
+
+.o_popcorn_year_review_report_options .btn {
+    min-inline-size: 0;
+    white-space: normal;
+    font-size: .875rem;
+    line-height: 1.2;
+}
+
+.o_popcorn_year_review_actions.has-report-options .o_popcorn_year_review_previous {
+    order: 1;
+    flex: none;
+    min-inline-size: auto;
+    min-block-size: 2rem;
+    border: 0;
+    color: white;
+    background: transparent;
+    box-shadow: none;
+}
+
+@media (max-width: 767.98px) {
+    .o_popcorn_year_review_stage:has(.o_popcorn_year_review_step--no-media.is-active) .o_popcorn_year_review_actions.has-report-options {
+        block-size: 17%;
+    }
+}

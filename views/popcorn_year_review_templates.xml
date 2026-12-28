@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="website_layout_year_review" inherit_id="portal.portal_my_home">
+        <xpath expr="//div[hasclass('o_portal_my_home')]" position="inside">
+            <div t-if="not request.env.user._is_public()" class="o_popcorn_year_review_root"/>
+        </xpath>
+    </template>
+
+    <template id="year_review_debug_form" name="Preview Year in Review">
+        <html lang="en">
+            <head>
+                <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <title>Preview Year in Review</title>
+                <style>
+                    body { font: 16px system-ui, sans-serif; margin: 2rem auto; max-width: 32rem; padding: 0 1rem; }
+                    form { display: grid; gap: .7rem; }
+                    label { display: grid; gap: .25rem; }
+                    input, select, textarea, button { font: inherit; padding: .45rem; }
+                </style>
+            </head>
+            <body>
+                <h1>Preview Year in Review</h1>
+                <p t-if="partner"><strong t-out="partner.display_name"/> · Member ID <t t-out="partner.id"/></p>
+                <p>Test values apply to this preview only.</p>
+                <form t-att-action="'/popcorn/year-review/%s/report' % review.id" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="preview" value="1"/>
+                    <input type="hidden" name="partner_id" t-att-value="partner.id or 0"/>
+                    <label>Member name<input name="member_name" t-att-value="defaults['member_name']" maxlength="120"/></label>
+                    <label>Popcorn Type<select name="type_line_id">
+                        <option value="">No type</option>
+                        <option t-foreach="review.type_line_ids" t-as="line" t-att-value="line.id" t-att-selected="line.id == defaults['type_line_id']" t-out="line.type_id.name"/>
+                    </select></label>
+                    <label>Clubs joined<input name="clubs" type="number" min="0" max="10000" t-att-value="defaults['clubs']"/></label>
+                    <label>Hours together<input name="hours" type="number" min="0" max="10000" step="0.1" t-att-value="defaults['hours']"/></label>
+                    <label>Topics explored<input name="topic_count" type="number" min="0" max="10000" t-att-value="defaults['topic_count']"/></label>
+                    <label>Type share (%)<input name="percentage" type="number" min="0" max="100" step="0.1" t-att-value="defaults['percentage']" placeholder="Optional"/></label>
+                    <label>Favorite hosts (one per line)<textarea name="hosts" rows="3" maxlength="2000" t-out="defaults['hosts']"/></label>
+                    <label>Favorite topics (one per line, optional | count)<textarea name="topics" rows="3" maxlength="2000" t-out="defaults['topics']"/></label>
+                    <label>Badges (one per line)<textarea name="badges" rows="3" maxlength="2000" t-out="defaults['badges']"/></label>
+                    <label>Optional profile photo<input type="file" name="photo" accept="image/*"/></label>
+                    <button type="submit">Preview report</button>
+                </form>
+            </body>
+        </html>
+    </template>
+
+    <template id="year_review_report_page" name="Popcorn Year in Review Report">
+        <html lang="en">
+            <head>
+                <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <title>Popcorn Year in Review</title>
+                <style>
+                    * { box-sizing: border-box; }
+                    body { margin: 0; font: 16px/1.45 Arial, sans-serif; }
+                    .report { max-width: 720px; margin: auto; padding: 4%; }
+                    h1, h2, p { margin: 0 0 .65em; }
+                    h1 { font-size: 1.65em; } h2 { font-size: 1.35em; }
+                    table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+                    td { vertical-align: middle; overflow-wrap: break-word; }
+                    .photo-cell { width: 20%; text-align: right; }
+                    .photo { width: 100%; max-width: 100px; max-height: 100px; border-radius: 12px; }
+                    .type { margin: 1.4em 0; } .type td { padding: 0 .4em; }
+                    .art { width: 45%; text-align: center; } .art img { width: 100%; max-height: 250px; object-fit: contain; }
+                    .validation { display: inline-block; padding: .25em .65em; border-radius: 1em; background: white; color: #171717; }
+                    .stats { text-align: center; margin: 1.2em 0; }
+                    .stats strong { display: block; font-size: 1.8em; }
+                    section { padding: 1em; margin: .85em 0; border-radius: 16px; background: white; color: #171717; }
+                    .hosts td { text-align: center; }
+                    .hosts img { display: block; margin: auto; height: 94px; max-width: 100%; object-fit: contain; }
+                    .topic { padding: .5em 0; border-bottom: 1px solid #ddd; }
+                    .topic:last-child { border-bottom: 0; } .topic span { float: right; }
+                    footer { text-align: center; margin-top: 1.4em; }
+                    .download { margin: 1rem auto; text-align: center; }
+                    .download button { font: inherit; font-weight: bold; border: 0; border-radius: 2em; padding: .6em 1em; cursor: pointer; }
+                </style>
+            </head>
+            <body t-att-style="'background:%s;color:%s' % (color, ink)">
+                <main class="report">
+                    <table><tr>
+                        <td>Your Popcorn<br/><strong><t t-out="year"/> Year In Review</strong></td>
+                        <td class="photo-cell" t-if="photo"><img class="photo" alt="Profile photo" t-att-src="'data:image/png;base64,' + photo"/></td>
+                    </tr></table>
+                    <table class="type" t-if="popcorn_type"><tr>
+                        <td class="art" t-if="type_image"><img t-att-src="'data:image/png;base64,' + type_image" alt=""/></td>
+                        <td>
+                            <p><t t-out="member_name"/>, your Popcorn Type is</p>
+                            <h1 t-out="popcorn_type.name"/>
+                            <p t-if="popcorn_type.description" t-out="popcorn_type.description"/>
+                            <p class="validation" t-if="percentage is not None"><t t-out="percentage"/>% share your Popcorn Type</p>
+                        </td>
+                    </tr></table>
+                    <h1 t-else="" t-out="member_name"/>
+                    <table class="stats"><tr>
+                        <td><strong t-out="clubs"/>Clubs joined</td>
+                        <td><strong t-out="hours"/>Hours together</td>
+                        <td><strong t-out="topic_count"/>Topics explored</td>
+                    </tr></table>
+                    <section t-if="hosts"><h2>Favorite Hosts</h2><table class="hosts"><tr>
+                        <td t-foreach="hosts" t-as="host">
+                            <img t-if="host.get('image')" alt="" t-att-src="'data:image/png;base64,' + host['image']"/>
+                            <strong t-out="host['name']"/>
+                        </td>
+                    </tr></table></section>
+                    <section t-if="topics"><h2>Favorite Topics</h2>
+                        <div class="topic" t-foreach="topics" t-as="topic">
+                            <span t-if="'count' in topic"><t t-out="topic['count']"/> clubs</span><t t-out="topic['name']"/>
+                        </div>
+                    </section>
+                    <section t-if="badges"><h2>Unlocked <t t-out="len(badges)"/> badges</h2>
+                        <p t-out="' · '.join(badge['name'] for badge in badges)"/>
+                    </section>
+                    <footer>Popcorn makes you smart.</footer>
+                    <form t-if="not exporting" class="download" method="post" t-att-action="'/popcorn/year-review/%s/download' % review.id">
+                        <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                        <input t-if="photo" type="hidden" name="photo_data" t-att-value="photo"/>
+                        <t t-if="preview">
+                            <input type="hidden" name="preview" value="1"/>
+                            <input t-foreach="debug_fields" t-as="key" type="hidden" t-att-name="key" t-att-value="debug_fields[key]"/>
+                        </t>
+                        <button type="submit">Download report image</button>
+                        <t t-if="in_wechat">
+                            <button type="submit" name="open_image" value="1">Open image</button>
+                            <p>In WeChat, open the image and press and hold to save it.</p>
+                        </t>
+                    </form>
+                </main>
+            </body>
+        </html>
+    </template>
+</odoo>

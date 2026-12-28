@@ -68,6 +68,7 @@
                 
                 <field name="excerpt" placeholder="Enter a short excerpt for host listings" invisible="not is_host"/>
                 <field name="online_status" invisible="not is_host"/>
+                <field name="host_profile_image" widget="image" invisible="not is_host"/>
                 <field name="host_poster_image" widget="image" filename="host_poster_image_filename" invisible="not is_host"/>
                 <field name="diversity_badge_image" widget="image" filename="diversity_badge_image_filename" invisible="not is_host"/>
                 <field name="diversity_badge_locked_image" widget="image" filename="diversity_badge_locked_image_filename" invisible="not is_host"/>

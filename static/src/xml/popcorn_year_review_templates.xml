@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="popcorn.YearReview">
+        <div class="o_popcorn_year_review" role="dialog" aria-modal="true" aria-label="Year in Review">
+            <div class="o_popcorn_year_review_panel">
+                <div class="o_popcorn_year_review_header">
+                    <button type="button" class="o_popcorn_year_review_close" aria-label="Close">&#215;</button>
+                </div>
+
+                <div class="o_popcorn_year_review_stage">
+                    <section t-foreach="review.steps" t-as="step" t-key="step.id"
+                             t-attf-class="o_popcorn_year_review_step {{ step.image_url ? '' : 'o_popcorn_year_review_step--no-media' }}"
+                             t-att-data-step-index="step_index"
+                             t-att-aria-hidden="step_index == 0 and 'false' or 'true'">
+                    <div class="o_popcorn_year_review_media" t-if="step.image_url">
+                        <img t-att-src="step.image_url" t-att-alt="step.title"/>
+                    </div>
+                    <div class="o_popcorn_year_review_content">
+                        <p class="o_popcorn_year_review_year"><t t-esc="review.year"/></p>
+                        <p t-if="step.name" class="o_popcorn_year_review_slide_name" t-out="step.name"/>
+                        <h2><t t-esc="step.title"/></h2>
+                        <p class="o_popcorn_year_review_text" t-if="step.text"><t t-esc="step.text"/></p>
+
+                        <div t-if="step.metric_key == 'total_clubs'" class="o_popcorn_year_review_hero_metric">
+                            <strong><t t-esc="step.metric.value"/></strong>
+                            <span>clubs joined</span>
+                        </div>
+
+                        <p t-if="step.metric_key == 'top_host' and step.metric.name" class="o_popcorn_year_review_text">
+                            <strong><t t-esc="step.metric.count"/> clubs with <t t-esc="step.metric.name"/></strong>
+                        </p>
+
+                        <div t-if="step.metric_key == 'hosts'" class="o_popcorn_year_review_list o_popcorn_year_review_ranked_list">
+                            <div t-foreach="step.metric.items" t-as="item" t-key="item.id" class="o_popcorn_year_review_list_item">
+                                <img t-att-src="item.image_url" alt=""/>
+                                <span><t t-esc="item.name"/></span>
+                                <strong><t t-esc="item.count"/></strong>
+                            </div>
+                        </div>
+
+                        <div t-if="step.metric_key == 'club_types' or (step.metric_key == 'topics' and step.metric.items.length)"
+                             t-attf-class="o_popcorn_year_review_list o_popcorn_year_review_ranked_list {{ step.metric_key == 'topics' ? 'o_popcorn_year_review_topics' : '' }}">
+                            <div t-foreach="step.metric.items" t-as="item" t-key="item.key" class="o_popcorn_year_review_list_item">
+                                <span><t t-esc="item.name"/></span>
+                                <strong><t t-esc="item.count"/></strong>
+                            </div>
+                        </div>
+
+                        <p t-if="step.metric_key == 'topics' and !step.metric.items.length"
+                           class="o_popcorn_year_review_empty">No topics recorded this year</p>
+
+                        <div t-if="step.metric_key == 'attendance'" class="o_popcorn_year_review_attendance">
+                            <div><strong><t t-esc="step.metric.rate"/>%</strong><span>Attendance</span></div>
+                            <div><strong><t t-esc="step.metric.on_time"/></strong><span>On time</span></div>
+                            <div><strong><t t-esc="step.metric.late"/></strong><span>Late</span></div>
+                            <div><strong><t t-esc="step.metric.no_show"/></strong><span>No-show</span></div>
+                        </div>
+
+                        <div t-if="step.metric_key == 'badges' and step.metric.items.length"
+                             t-attf-class="o_popcorn_year_review_badges {{ step.metric.items.length > 1 ? 'o_popcorn_year_review_badges--loop' : '' }}"
+                             tabindex="0" role="region" aria-label="Earned badges">
+                            <div class="o_popcorn_year_review_badge_track">
+                                <div t-foreach="step.metric.items.length > 1 ? [0, 1] : [0]" t-as="copy" t-key="copy"
+                                     class="o_popcorn_year_review_badge_group" t-att-aria-hidden="copy ? 'true' : undefined">
+                                    <div t-foreach="step.metric.items" t-as="badge" t-key="badge.id" class="o_popcorn_year_review_badge">
+                                        <img t-if="badge.image_url" t-att-src="badge.image_url" alt=""/>
+                                        <span><t t-esc="badge.name"/></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <p t-if="step.metric_key == 'badges' and !step.metric.items.length"
+                           class="o_popcorn_year_review_empty">No badges yet</p>
+
+                        <div t-if="step.metric_key == 'hours'" class="o_popcorn_year_review_hero_metric">
+                            <strong><t t-esc="step.metric.value"/></strong>
+                            <span>hours at Popcorn</span>
+                        </div>
+                    </div>
+                    </section>
+
+                    <div class="o_popcorn_year_review_actions">
+                        <button type="button" class="btn btn-outline-light o_popcorn_year_review_previous">Previous</button>
+                        <button type="button" class="btn btn-light o_popcorn_year_review_next">Next</button>
+                        <form class="o_popcorn_year_review_report_options d-none" method="post"
+                              enctype="multipart/form-data" t-att-action="review.report_url">
+                            <input type="hidden" name="csrf_token" t-att-value="review.csrf_token"/>
+                            <input type="file" name="photo" accept="image/*" hidden="hidden"/>
+                            <button type="button" class="o_popcorn_year_review_pick_photo btn btn-light">Upload a photo and create my report</button>
+                            <button type="submit" class="btn">Create my report without a photo</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

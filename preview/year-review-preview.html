@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Popcorn Year in Review Preview</title>
+    <link rel="stylesheet" href="../static/src/css/popcorn_year_review.css">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #f2f2f2;
+        }
+
+        .preview-site {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            border: 0;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 10px 22px;
+            color: #211031;
+            font-weight: 700;
+            background: #fff;
+            border: 1px solid #fff;
+        }
+
+        .btn-outline-light {
+            color: #fff;
+            background: transparent;
+        }
+
+        .d-none {
+            display: none !important;
+        }
+
+        .preview-reopen {
+            position: fixed;
+            right: 24px;
+            bottom: 92px;
+            z-index: 1200;
+            min-height: 48px;
+            padding: 0 24px;
+            color: #fff;
+            font-weight: 800;
+            background: #e60000;
+            border: 0;
+            border-radius: 999px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .24);
+        }
+
+        .preview-label {
+            align-self: flex-start;
+            margin-inline-start: 4vw;
+            z-index: 3;
+            padding: 6px 10px;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: .12em;
+            background: rgba(255, 255, 255, .16);
+            border: 1px solid rgba(255, 255, 255, .28);
+            border-radius: 999px;
+        }
+
+        .preview-art {
+            position: relative;
+            overflow: visible;
+            isolation: isolate;
+            background: transparent;
+        }
+
+        .preview-art::before {
+            content: none;
+        }
+
+        .preview-art img {
+            object-fit: contain;
+            object-position: bottom;
+        }
+
+        .preview-kicker {
+            margin: 0 0 10px;
+            color: #ff3d3d;
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+
+        .preview-quote {
+            padding: 16px 18px;
+            font-size: 19px;
+            font-weight: 700;
+            line-height: 1.35;
+            background: rgba(16, 16, 16, .07);
+            border-radius: 16px;
+        }
+
+        .preview-badge {
+            display: grid;
+            place-items: center;
+            gap: 8px;
+            padding: 14px 8px;
+            text-align: center;
+            background: rgba(16, 16, 16, .07);
+            border-radius: 16px;
+        }
+
+        .preview-badge span:first-child {
+            font-size: 38px;
+        }
+
+        @media (max-width: 767.98px) {
+            .preview-label {
+                margin-block-start: 1dvh;
+            }
+
+            .preview-badge {
+                gap: 0.25rem;
+                padding: 0.45rem 0.25rem;
+                font-size: 0.75rem;
+            }
+
+            .preview-badge span:first-child {
+                font-size: 1.75rem;
+            }
+
+            .preview-kicker {
+                margin-bottom: 0.35em;
+                font-size: 0.7rem;
+            }
+
+            .preview-quote {
+                padding: 0.4rem 0.65rem;
+                font-size: 0.75rem;
+            }
+
+        }
+
+        .o_popcorn_year_review_actions.report-actions {
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: .4rem;
+            block-size: auto;
+            padding: 0 .75rem;
+        }
+
+        @media (max-width: 767.98px) {
+            .o_popcorn_year_review_stage:has(.o_popcorn_year_review_step--no-media.is-active) .o_popcorn_year_review_actions.report-actions {
+                block-size: 17%;
+            }
+        }
+
+        .report-options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: .4rem;
+            inline-size: 100%;
+            max-inline-size: 21rem;
+        }
+
+        .report-options button, #back-to-review {
+            box-sizing: border-box;
+            min-block-size: 2.75rem;
+            border: 2px solid #d00000;
+            border-radius: 1.5rem;
+            padding: .45em .85em;
+            background: white;
+            color: #181818;
+            font: inherit;
+            font-size: .875rem;
+            font-weight: 700;
+            line-height: 1.2;
+            cursor: pointer;
+        }
+
+        #photo-error { grid-column: 1 / -1; margin: 0; color: white; }
+        .report-options button:first-child { background: #d00000; color: white; }
+        .report-actions .o_popcorn_year_review_previous {
+            order: 1;
+            flex: none;
+            min-width: auto;
+            min-height: 2rem;
+            padding: .25em 1em;
+            border: 0;
+            background: transparent;
+            color: white;
+            box-shadow: none;
+        }
+        .annual-report { position: fixed; inset: 0; overflow: auto; z-index: 10000; margin: auto; max-width: 46rem; padding: 1.25rem; background: #79428d; color: white; }
+        .annual-report header, .report-stats, .report-hosts { display: flex; justify-content: space-between; gap: .75rem; }
+        #report-photo { width: 5rem; aspect-ratio: 1; border-radius: .75rem; object-fit: cover; }
+        .report-type { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 1rem; }
+        .report-type img { width: 100%; max-height: 13rem; object-fit: contain; }
+        .report-type h1 { font-size: 1.35rem; }
+        .report-stats { text-align: center; margin-block: 1.25rem; }
+        .report-stats strong { display: block; font-size: 1.75rem; }
+        .annual-report section { background: white; color: #68377b; border-radius: 1rem; padding: 1rem; margin-block: 1rem; }
+        .annual-report h2 { margin: 0 0 .65rem; }
+        .report-hosts figure { flex: 1; min-width: 0; margin: 0; text-align: center; font-weight: 700; }
+        .report-hosts img { width: 100%; height: 6rem; object-fit: contain; }
+        .annual-report dl { display: grid; grid-template-columns: 1fr auto; gap: .5rem; }
+        .annual-report dd { margin: 0; }
+        .annual-report footer { text-align: center; margin-block: 1rem; }
+    </style>
+</head>
+<body>
+    <iframe class="preview-site" src="events-list-preview.html" title="Popcorn Events page preview"></iframe>
+    <button id="reopen" class="preview-reopen d-none" type="button">Replay preview</button>
+
+    <div id="review" class="o_popcorn_year_review" role="dialog" aria-modal="true" aria-label="Year in Review mock preview">
+        <div class="o_popcorn_year_review_panel">
+            <div class="o_popcorn_year_review_header">
+                <button type="button" class="o_popcorn_year_review_close" aria-label="Close">&#215;</button>
+            </div>
+            <span class="preview-label">Mock preview</span>
+
+            <div class="o_popcorn_year_review_stage">
+            <section class="o_popcorn_year_review_step is-active" aria-hidden="false">
+                <div class="o_popcorn_year_review_media preview-art">
+                    <img src="assets/hosts/davie-editorial.png" alt="Mock Popcorn host">
+                </div>
+                <div class="o_popcorn_year_review_content">
+                    <p class="o_popcorn_year_review_year">2026</p>
+                    <p class="preview-kicker">Your year at Popcorn</p>
+                    <h2>What a year, Alex!</h2>
+                    <p class="o_popcorn_year_review_text">Every conversation, connection and club became part of your story.</p>
+                    <div class="preview-quote">Let’s rewind your 2026 together.</div>
+                </div>
+            </section>
+
+            <section class="o_popcorn_year_review_step o_popcorn_year_review_step--no-media" aria-hidden="true">
+                <div class="o_popcorn_year_review_content">
+                    <p class="o_popcorn_year_review_year">2026</p>
+                    <p class="preview-kicker">Clubs joined</p>
+                    <h2>You kept showing up.</h2>
+                    <p class="o_popcorn_year_review_text">New ideas, new people, and plenty of memorable conversations.</p>
+                    <div class="o_popcorn_year_review_hero_metric"><strong>42</strong><span>clubs joined</span></div>
+                </div>
+            </section>
+
+            <section class="o_popcorn_year_review_step" aria-hidden="true">
+                <div class="o_popcorn_year_review_media preview-art">
+                    <img src="assets/hosts/davie-editorial.png" alt="Mock top host Davie">
+                </div>
+                <div class="o_popcorn_year_review_content">
+                    <p class="o_popcorn_year_review_year">2026</p>
+                    <p class="preview-kicker">Your top host</p>
+                    <h2>Davie was your favourite.</h2>
+                    <p class="o_popcorn_year_review_text">You joined more of Davie’s clubs than any other host.</p>
+                    <p class="o_popcorn_year_review_text"><strong>14 clubs together</strong></p>
+                </div>
+            </section>
+
+            <section class="o_popcorn_year_review_step o_popcorn_year_review_step--no-media" aria-hidden="true">
+                <div class="o_popcorn_year_review_content">
+                    <p class="o_popcorn_year_review_year">2026</p>
+                    <p class="preview-kicker">Hosts</p>
+                    <h2>Your host lineup</h2>
+                    <p class="o_popcorn_year_review_text">Here’s who shared the most club time with you.</p>
+                    <div class="o_popcorn_year_review_list o_popcorn_year_review_ranked_list">
+                        <div class="o_popcorn_year_review_list_item"><img src="assets/hosts/davie-editorial.png" alt=""><span>Davie</span><strong>14</strong></div>
+                        <div class="o_popcorn_year_review_list_item"><img src="assets/hosts/omar-editorial.png" alt=""><span>Omar</span><strong>10</strong></div>
+                        <div class="o_popcorn_year_review_list_item"><img src="assets/hosts/anji-editorial.png" alt=""><span>Anji</span><strong>7</strong></div>
+                        <div class="o_popcorn_year_review_list_item"><img src="assets/hosts/davie-editorial.png" alt=""><span>Jay</span><strong>6</strong></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="o_popcorn_year_review_step o_popcorn_year_review_step--no-media" aria-hidden="true">
+                <div class="o_popcorn_year_review_content">
+                    <p class="o_popcorn_year_review_year">2026</p>
+                    <p class="preview-kicker">Club mix</p>
+                    <h2>You explored every format.</h2>
+                    <p class="o_popcorn_year_review_text">Your year was led by Regular Offline and Focus Clubs.</p>
+                    <div class="o_popcorn_year_review_list o_popcorn_year_review_ranked_list">
+                        <div class="o_popcorn_year_review_list_item"><span>Regular Offline</span><strong>18</strong></div>
+                        <div class="o_popcorn_year_review_list_item"><span>Focus 60</span><strong>11</strong></div>
+                        <div class="o_popcorn_year_review_list_item"><span>Focus 90</span><strong>5</strong></div>
+                        <div class="o_popcorn_year_review_list_item"><span>Focus 120</span><strong>3</strong></div>
+                        <div class="o_popcorn_year_review_list_item"><span>Regular Online</span><strong>5</strong></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="o_popcorn_year_review_step o_popcorn_year_review_step--no-media" aria-hidden="true">
+                <div class="o_popcorn_year_review_content">
+                    <p class="o_popcorn_year_review_year">2026</p>
+                    <p class="o_popcorn_year_review_slide_name">Topics</p>
+                    <h2>What sparked your curiosity?</h2>
+                    <p class="o_popcorn_year_review_text">Your most-attended topics this year.</p>
+                    <div class="o_popcorn_year_review_list o_popcorn_year_review_ranked_list o_popcorn_year_review_topics">
+                        <div class="o_popcorn_year_review_list_item"><span>Communication Skills</span><strong>8</strong></div>
+                        <div class="o_popcorn_year_review_list_item"><span>Film &amp; TV</span><strong>5</strong></div>
+                        <div class="o_popcorn_year_review_list_item"><span>Art</span><strong>3</strong></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="o_popcorn_year_review_step o_popcorn_year_review_step--no-media" aria-hidden="true">
+                <div class="o_popcorn_year_review_content">
+                    <p class="o_popcorn_year_review_year">2026</p>
+                    <p class="preview-kicker">Attendance</p>
+                    <h2>Reliability looks good on you.</h2>
+                    <p class="o_popcorn_year_review_text">You made almost every club you booked.</p>
+                    <div class="o_popcorn_year_review_attendance">
+                        <div><strong>94%</strong><span>Attendance</span></div>
+                        <div><strong>39</strong><span>On time</span></div>
+                        <div><strong>2</strong><span>Late</span></div>
+                        <div><strong>1</strong><span>No-show</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="o_popcorn_year_review_step o_popcorn_year_review_step--no-media" aria-hidden="true">
+                <div class="o_popcorn_year_review_content">
+                    <p class="o_popcorn_year_review_year">2026</p>
+                    <p class="preview-kicker">Badges</p>
+                    <h2>You unlocked three badges.</h2>
+                    <p class="o_popcorn_year_review_text">A year of consistency, curiosity and variety.</p>
+                    <div class="o_popcorn_year_review_badges o_popcorn_year_review_badges--loop" tabindex="0" role="region" aria-label="Earned badges">
+                        <div class="o_popcorn_year_review_badge_track">
+                            <div class="o_popcorn_year_review_badge_group">
+                                <div class="o_popcorn_year_review_badge preview-badge"><span>🏆</span><strong>Club Regular</strong></div>
+                                <div class="o_popcorn_year_review_badge preview-badge"><span>🌈</span><strong>Variety</strong></div>
+                                <div class="o_popcorn_year_review_badge preview-badge"><span>🤝</span><strong>Connector</strong></div>
+                            </div>
+                            <div class="o_popcorn_year_review_badge_group" aria-hidden="true">
+                                <div class="o_popcorn_year_review_badge preview-badge"><span>🏆</span><strong>Club Regular</strong></div>
+                                <div class="o_popcorn_year_review_badge preview-badge"><span>🌈</span><strong>Variety</strong></div>
+                                <div class="o_popcorn_year_review_badge preview-badge"><span>🤝</span><strong>Connector</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="o_popcorn_year_review_step o_popcorn_year_review_step--no-media" aria-hidden="true">
+                <div class="o_popcorn_year_review_content">
+                    <p class="o_popcorn_year_review_year">2026</p>
+                    <p class="preview-kicker">Time well spent</p>
+                    <h2>That’s a lot of good conversation.</h2>
+                    <p class="o_popcorn_year_review_text">Thanks for making Popcorn part of your year. See you in 2027.</p>
+                    <div class="o_popcorn_year_review_hero_metric"><strong>67.5</strong><span>hours at Popcorn</span></div>
+                </div>
+            </section>
+
+                <div class="o_popcorn_year_review_actions">
+                    <button type="button" class="btn btn-outline-light o_popcorn_year_review_previous">Previous</button>
+                    <button type="button" class="btn o_popcorn_year_review_next">Next</button>
+                    <div id="report-options" class="d-none report-options">
+                        <button type="button" id="upload-photo">Upload a photo and create my report</button>
+                        <button type="button" id="skip-photo">Create my report without a photo</button>
+                        <input type="file" id="report-file" accept="image/*" hidden>
+                        <p id="photo-error" role="alert" hidden>Choose a valid image file.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main id="annual-report" class="annual-report" hidden>
+        <header><p>Your Popcorn<br>2026 Year In Review</p><img id="report-photo" alt="Your profile photo" hidden></header>
+        <div class="report-type">
+            <div><img src="assets/character-detective.png" alt=""><h1>The Character Detective</h1></div>
+            <div><p>Alex, you explored how people think, feel, and connect.</p><p>2.8% share your Popcorn Type</p></div>
+        </div>
+        <div class="report-stats"><div><strong>42</strong>Clubs joined</div><div><strong>67.5</strong>Hours together</div><div><strong>3</strong>Topics explored</div></div>
+        <section><h2>Favorite Hosts</h2><div class="report-hosts">
+            <figure><img src="assets/hosts/davie-editorial.png" alt=""><figcaption>Davie</figcaption></figure>
+            <figure><img src="assets/hosts/omar-editorial.png" alt=""><figcaption>Omar</figcaption></figure>
+            <figure><img src="assets/hosts/anji-editorial.png" alt=""><figcaption>Anji</figcaption></figure>
+        </div></section>
+        <section><h2>Favorite Topics</h2><dl><dt>Communication Skills</dt><dd>8 clubs</dd><dt>Film &amp; TV</dt><dd>5 clubs</dd><dt>Art</dt><dd>3 clubs</dd></dl></section>
+        <section><h2>Unlocked 3 badges</h2><p>Club Regular · Variety · Connector</p></section>
+        <footer>Popcorn makes you smart.</footer>
+        <button id="back-to-review" type="button">Back to review</button>
+    </main>
+    <script src="../static/src/js/popcorn_year_review_motion.js"></script>
+    <script>
+        const review = document.getElementById("review");
+        const reopen = document.getElementById("reopen");
+        const steps = [...document.querySelectorAll(".o_popcorn_year_review_step")];
+        const previous = document.querySelector(".o_popcorn_year_review_previous");
+        const next = document.querySelector(".o_popcorn_year_review_next");
+        const reportOptions = document.getElementById("report-options");
+        const report = document.getElementById("annual-report");
+        const photo = document.getElementById("report-photo");
+        const fileInput = document.getElementById("report-file");
+        const photoError = document.getElementById("photo-error");
+        let photoUrl;
+        const close = document.querySelector(".o_popcorn_year_review_close");
+        let index = 0;
+        let cancelCountUp;
+
+        function showStep(nextIndex) {
+            const previousIndex = index;
+            index = Math.max(0, Math.min(nextIndex, steps.length - 1));
+            const direction = index < previousIndex ? "backward" : "forward";
+            steps.forEach((step, stepIndex) => {
+                const active = stepIndex === index;
+                step.classList.toggle("is-active", active);
+                step.classList.toggle("is-forward", active && direction === "forward");
+                step.classList.toggle("is-backward", active && direction === "backward");
+                step.setAttribute("aria-hidden", String(!active));
+            });
+            previous.disabled = index === 0;
+            next.classList.toggle("d-none", index === steps.length - 1);
+            const isFinal = index === steps.length - 1;
+            reportOptions.classList.toggle("d-none", !isFinal);
+            reportOptions.parentElement.classList.toggle("report-actions", isFinal);
+            cancelCountUp?.();
+            cancelCountUp = window.popcornYearReviewCountUp(steps[index]);
+        }
+
+        function hideReview() {
+            cancelCountUp?.();
+            review.classList.add("d-none");
+            reopen.classList.remove("d-none");
+        }
+
+        previous.addEventListener("click", () => {
+            if (index > 0) showStep(index - 1);
+        });
+        next.addEventListener("click", () => {
+            if (index < steps.length - 1) showStep(index + 1);
+        });
+        function showReport(url) {
+            if (photoUrl) URL.revokeObjectURL(photoUrl);
+            photoUrl = url;
+            if (url) photo.src = url;
+            else photo.removeAttribute("src");
+            photo.hidden = !url;
+            hideReview();
+            report.hidden = false;
+            document.getElementById("back-to-review").focus();
+        }
+
+        document.getElementById("upload-photo").addEventListener("click", () => fileInput.click());
+        document.getElementById("skip-photo").addEventListener("click", () => showReport());
+        fileInput.addEventListener("change", async () => {
+            const file = fileInput.files[0];
+            fileInput.value = "";
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            const image = new Image();
+            image.src = url;
+            try {
+                await image.decode();
+                photoError.hidden = true;
+                showReport(url);
+            } catch {
+                URL.revokeObjectURL(url);
+                photoError.hidden = false;
+            }
+        });
+        document.getElementById("back-to-review").addEventListener("click", () => {
+            report.hidden = true;
+            review.classList.remove("d-none");
+            reopen.classList.add("d-none");
+            document.getElementById("upload-photo").focus();
+        });
+        close.addEventListener("click", hideReview);
+        reopen.addEventListener("click", () => {
+            index = 0;
+            showStep(index);
+            review.classList.remove("d-none");
+            reopen.classList.add("d-none");
+        });
+        document.addEventListener("keydown", (event) => {
+            if (review.classList.contains("d-none")) return;
+            if (event.key === "ArrowLeft" && index > 0) showStep(index - 1);
+            if (event.key === "ArrowRight" && index < steps.length - 1) showStep(index + 1);
+            if (event.key === "Escape") hideReview();
+        });
+        showStep(0);
+    </script>
+</body>
+</html>

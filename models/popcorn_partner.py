@@ -36,6 +36,13 @@ class ResPartner(models.Model):
     ], string='Online Status', default='online',
        help='Current online/offline status of the host')
 
+    host_profile_image = fields.Image(
+        string='Profile Pic',
+        attachment=True,
+        max_width=1024,
+        max_height=1024,
+    )
+
     host_poster_image = fields.Binary(
         string='Host Poster Image',
         help='Specific image for host poster display (separate from regular poster image)'
