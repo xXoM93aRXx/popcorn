@@ -5,8 +5,9 @@ import { renderToElement } from "@web/core/utils/render";
 import publicWidget from "@web/legacy/js/public/public_widget";
 
 publicWidget.registry.PopcornYearReview = publicWidget.Widget.extend({
-    selector: ".o_popcorn_year_review_root",
+    selector: "#wrapwrap",
     events: {
+        "click .o_popcorn_year_review_replay": "_onReplay",
         "click .o_popcorn_year_review_close": "_onClose",
         "click .o_popcorn_year_review_previous": "_onPrevious",
         "click .o_popcorn_year_review_next": "_onNext",
@@ -16,13 +17,46 @@ publicWidget.registry.PopcornYearReview = publicWidget.Widget.extend({
 
     async start() {
         await this._super(...arguments);
-        const review = await rpc("/popcorn/year-review/get", {});
-        if (!review.show || !review.steps.length) {
+        this.reviewRoot = this.el.querySelector(".o_popcorn_year_review_root");
+        if (this.reviewRoot) {
+            await this._loadReview(false);
+        }
+    },
+
+    async _onReplay(event) {
+        await this._loadReview(true, event.currentTarget);
+    },
+
+    async _loadReview(replay, trigger = null) {
+        if (!this.reviewRoot || this.loadingReview || this.review) {
             return;
         }
+        this.loadingReview = true;
+        if (trigger) {
+            trigger.disabled = true;
+        }
+        try {
+            const review = await rpc("/popcorn/year-review/get", { replay });
+            if (this.isDestroyed()) {
+                return;
+            }
+            this.el.querySelector(".o_popcorn_year_review_replay")?.classList.toggle("d-none", !review.available);
+            if (review.show && review.steps.length) {
+                this._openReview(review, trigger);
+            }
+        } finally {
+            this.loadingReview = false;
+            if (trigger) {
+                trigger.disabled = false;
+            }
+        }
+    },
+
+    _openReview(review, trigger) {
         this.review = review;
+        this.replayTrigger = trigger;
         this.stepIndex = 0;
-        this.el.appendChild(renderToElement("popcorn.YearReview", { review }));
+        this.reviewRoot.appendChild(renderToElement("popcorn.YearReview", { review }));
         this.keydownHandler = this._onKeydown.bind(this);
         document.addEventListener("keydown", this.keydownHandler);
         document.body.classList.add("o_popcorn_year_review_open");
@@ -75,7 +109,7 @@ publicWidget.registry.PopcornYearReview = publicWidget.Widget.extend({
     },
 
     _onPickPhoto() {
-        this.el.querySelector('input[name="photo"]').click();
+        this.reviewRoot.querySelector('input[name="photo"]').click();
     },
 
     _onPhotoSelected(event) {
@@ -90,6 +124,9 @@ publicWidget.registry.PopcornYearReview = publicWidget.Widget.extend({
         this.keydownHandler = null;
         this.el.querySelector(".o_popcorn_year_review")?.remove();
         document.body.classList.remove("o_popcorn_year_review_open");
+        this.review = null;
+        this.replayTrigger?.focus();
+        this.replayTrigger = null;
     },
 
     _onKeydown(event) {

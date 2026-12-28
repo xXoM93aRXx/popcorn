@@ -15,18 +15,20 @@ from odoo.tools import find_in_path
 class PopcornYearReviewController(http.Controller):
 
     @http.route('/popcorn/year-review/get', type='json', auth='user', website=True, methods=['POST'])
-    def get_year_review(self):
+    def get_year_review(self, replay=False):
         partner = request.env.user.partner_id.sudo()
         review = request.env['popcorn.year.review'].sudo().search([
             ('show_from', '<=', fields.Datetime.now()),
-            ('year', '>', partner.year_review_seen_year or 0),
             ('slide_ids', '!=', False),
         ], limit=1)
         if not review:
-            return {'show': False}
+            return {'show': False, 'available': False}
+        if replay is not True and review.year <= (partner.year_review_seen_year or 0):
+            return {'show': False, 'available': True}
         stats = self._get_stats(partner, review)
         return {
             'show': True,
+            'available': True,
             'year': review.year,
             'report_url': f'/popcorn/year-review/{review.id}/report',
             'csrf_token': request.csrf_token(),
