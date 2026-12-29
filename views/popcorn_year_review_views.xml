@@ -54,6 +54,25 @@
                                 <form><group><field name="sequence"/><field name="name"/><field name="metric_key"/><field name="title"/><field name="text"/><field name="image" widget="image"/></group></form>
                             </field>
                         </page>
+                        <page string="Test Members" groups="base.group_system">
+                            <field name="test_member_ids">
+                                <list><field name="partner_id"/><field name="type_line_id"/></list>
+                                <form>
+                                    <group>
+                                        <field name="review_id" invisible="1"/>
+                                        <field name="partner_id" options="{'no_create': True}"/>
+                                        <field name="type_line_id" domain="[('review_id', '=', review_id)]"
+                                               options="{'no_create': True}"/>
+                                        <field name="clubs" placeholder="Use live data"/>
+                                        <field name="hours" placeholder="Use live data"/>
+                                        <field name="topic_count" placeholder="Use live data"/>
+                                        <field name="hosts"/>
+                                        <field name="topics"/>
+                                        <field name="badges"/>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
                         <page string="Types">
                             <field name="type_line_ids">
                                 <list editable="bottom"><field name="type_id" options="{'no_quick_create': True}"/><field name="percentage"/></list>

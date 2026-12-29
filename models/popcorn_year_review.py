@@ -20,6 +20,7 @@ class PopcornYearReview(models.Model):
 
     year = fields.Integer(required=True, default=lambda self: fields.Date.today().year)
     show_from = fields.Datetime()
+    test_member_ids = fields.One2many('popcorn.year.review.test.member', 'review_id', copy=False)
     slide_ids = fields.One2many('popcorn.year.review.step', 'review_id')
     type_line_ids = fields.One2many('popcorn.year.review.type.line', 'review_id')
     rule_ids = fields.One2many('popcorn.year.review.type.rule', 'review_id')
@@ -187,6 +188,65 @@ class PopcornYearReview(models.Model):
                     'second_topic_family_id': families.get(second),
                 }) for key, op, value, first, second in conditions],
             })
+
+
+class PopcornYearReviewTestMember(models.Model):
+    _name = 'popcorn.year.review.test.member'
+    _description = 'Year in Review Test Member'
+    _rec_name = 'partner_id'
+
+    review_id = fields.Many2one('popcorn.year.review', required=True, ondelete='cascade')
+    partner_id = fields.Many2one('res.partner', required=True, ondelete='cascade', string='Member')
+    clubs = fields.Char(string='Clubs Joined')
+    hours = fields.Char(string='Hours Together')
+    topic_count = fields.Char(string='Topics Explored')
+    hosts = fields.Text(help='One host per line. Optionally add | count.')
+    topics = fields.Text(help='One topic per line. Optionally add | count.')
+    badges = fields.Text(help='One badge per line.')
+    type_line_id = fields.Many2one('popcorn.year.review.type.line', string='Popcorn Type', ondelete='set null')
+
+    _sql_constraints = [
+        ('unique_member', 'unique(review_id, partner_id)', 'This member is already on the review test list.'),
+    ]
+
+    @api.constrains('clubs', 'hours', 'topic_count', 'type_line_id', 'review_id')
+    def _check_overrides(self):
+        for record in self:
+            try:
+                for raw, parse in ((record.clubs, int), (record.topic_count, int), (record.hours, float)):
+                    if raw and not 0 <= parse(raw) <= 10000:
+                        raise ValueError
+            except (ValueError, OverflowError) as error:
+                raise ValidationError(self.env._('Enter a number from 0 to 10,000 or leave the field blank.')) from error
+            if record.type_line_id and record.type_line_id.review_id != record.review_id:
+                raise ValidationError(self.env._('Select a type from this review.'))
+
+    def _apply_stats_overrides(self, stats):
+        self.ensure_one()
+        if self.clubs:
+            stats['total_clubs'] = {'value': int(self.clubs)}
+        if self.hours:
+            stats['hours'] = {'value': float(self.hours)}
+        for key in ('hosts', 'topics', 'badges'):
+            if not self[key]:
+                continue
+            originals = {item['name']: item for item in stats[key]['items']}
+            items = []
+            for index, text in enumerate(self[key].splitlines(), 1):
+                if not text.strip():
+                    continue
+                label, separator, count = text.rpartition('|')
+                has_count = key != 'badges' and separator and count.strip().isdecimal()
+                name = label.strip() if has_count else text.strip()
+                item = {
+                    'id': -index, 'key': -index, 'name': name, 'image_url': False,
+                    **originals.get(name, {}),
+                }
+                if has_count:
+                    item['count'] = int(count.strip())
+                items.append(item)
+            stats[key] = {'items': items, 'count': len(items)}
+        stats['top_host'] = next(iter(stats['hosts']['items']), {})
 
 
 class PopcornYearReviewPreview(models.TransientModel):
