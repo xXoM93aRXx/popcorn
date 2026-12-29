@@ -37,10 +37,12 @@
                     section { padding: 1em; margin: .85em 0; border-radius: 16px; background: white; color: #171717; }
                     .hosts td { text-align: center; }
                     .hosts img { display: block; margin: auto; height: 94px; max-width: 100%; object-fit: contain; }
-                    .topic { padding: .5em 0; border-bottom: 1px solid #ddd; }
-                    .topic:last-child { border-bottom: 0; } .topic span { float: right; }
-                    .report-badge { display: inline-block; margin: .3em .6em .3em 0; }
-                    .report-badge img { width: 2em; height: 2em; object-fit: contain; vertical-align: middle; }
+                    .topics td { padding: .5em 0; border-bottom: 1px solid #ddd; }
+                    .topics tr:last-child td { border-bottom: 0; }
+                    .topics .topic-count { width: 5.5em; padding-left: .5em; white-space: nowrap; text-align: right; }
+                    .report-badges td { width: 33.333%; padding: .5em .35em; text-align: center; vertical-align: top; }
+                    .report-badge-art { height: 2.6em; margin-bottom: .35em; line-height: 2.6em; }
+                    .report-badge-art img { max-width: 2.6em; max-height: 2.6em; vertical-align: middle; }
                     footer { text-align: center; margin-top: 1.4em; }
                     .download { margin: 1rem auto; text-align: center; }
                     .download button { font: inherit; font-weight: bold; border: 0; border-radius: 2em; padding: .6em 1em; cursor: pointer; }
@@ -73,16 +75,32 @@
                             <strong t-out="host['name']"/>
                         </td>
                     </tr></table></section>
-                    <section t-if="topics"><h2>Favorite Topics</h2>
-                        <div class="topic" t-foreach="topics" t-as="topic">
-                            <span t-if="'count' in topic"><t t-out="topic['count']"/> clubs</span><t t-out="topic['name']"/>
-                        </div>
+                    <section t-if="topics">
+                        <h2>Favorite Topics</h2>
+                        <table class="topics"><tbody>
+                            <tr t-foreach="topics" t-as="topic">
+                                <td t-out="topic['name']"/>
+                                <td class="topic-count">
+                                    <t t-if="'count' in topic"><t t-out="topic['count']"/> clubs</t>
+                                </td>
+                            </tr>
+                        </tbody></table>
                     </section>
-                    <section t-if="badges"><h2>Unlocked <t t-out="len(badges)"/> badges</h2>
-                        <span class="report-badge" t-foreach="badges" t-as="badge">
-                            <img t-if="badge.get('image')" alt="" t-att-src="'data:image/png;base64,' + badge['image']"/>
-                            <t t-out="badge['name']"/>
-                        </span>
+                    <section t-if="badges">
+                        <h2>Unlocked <t t-out="len(badges)"/> badges</h2>
+                        <table class="report-badges"><tbody>
+                            <tr t-foreach="range(0, len(badges), 3)" t-as="start">
+                                <td t-foreach="range(3)" t-as="column">
+                                    <t t-if="start + column &lt; len(badges)">
+                                        <t t-set="badge" t-value="badges[start + column]"/>
+                                        <div class="report-badge-art">
+                                            <img t-if="badge.get('image')" alt="" t-att-src="'data:image/png;base64,' + badge['image']"/>
+                                        </div>
+                                        <div t-out="badge['name']"/>
+                                    </t>
+                                </td>
+                            </tr>
+                        </tbody></table>
                     </section>
                     <footer>Popcorn makes you smart.</footer>
                     <form t-if="not exporting" class="download" method="post" t-att-action="'/popcorn/year-review/%s/download' % review.id">
