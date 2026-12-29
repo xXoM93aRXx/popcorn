@@ -240,21 +240,12 @@ class PopcornYearReviewController(http.Controller):
     def _get_stats(self, partner, review):
         registrations = review._registrations(partner)
         now = fields.Datetime.now()
-        ended = registrations.filtered(lambda registration: registration.event_id.date_end <= now)
-        attended = ended.filtered(
-            lambda registration: (
-                registration.state == 'done'
-                and not registration.is_no_show_attendance
-            )
-        )
-        no_show_count = len(ended.filtered('is_no_show_attendance'))
-        late_count = len(attended.filtered('is_late_attendance'))
-        on_time_count = len(attended) - late_count
-        attendance_total = len(attended) + no_show_count
-        attendance_rate = (
-            round(len(attended) * 100 / attendance_total)
-            if attendance_total else 0
-        )
+        ended = registrations.filtered(lambda registration: registration.event_id.date_end and registration.event_id.date_end <= now)
+        no_shows = ended.filtered('is_no_show_attendance')
+        present = ended - no_shows
+        late_count = len(present.filtered('is_late_attendance'))
+        on_time_count = len(present) - late_count
+        attendance_rate = round(len(present) * 100 / len(ended)) if ended else 0
 
         hosts = Counter()
         host_records = {}
@@ -265,7 +256,7 @@ class PopcornYearReviewController(http.Controller):
             .fields_get(['club_type'])['club_type']['selection']
         )
 
-        for registration in attended:
+        for registration in registrations:
             host = registration.event_id.host_id
             if host:
                 hosts[host.id] += 1
@@ -311,12 +302,12 @@ class PopcornYearReviewController(http.Controller):
             'top_host': host_items[0] if host_items else {},
             'hosts': {'items': host_items},
             'club_types': {'items': type_items},
-            'topics': {'items': self._get_topic_items(attended.mapped('event_id'))},
+            'topics': {'items': self._get_topic_items(registration.event_id for registration in registrations)},
             'attendance': {
-                'attended': len(attended),
+                'attended': len(present),
                 'on_time': on_time_count,
                 'late': late_count,
-                'no_show': no_show_count,
+                'no_show': len(no_shows),
                 'rate': attendance_rate,
             },
             'badges': {'items': badges, 'count': len(badges)},

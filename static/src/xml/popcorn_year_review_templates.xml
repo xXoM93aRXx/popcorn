@@ -74,7 +74,7 @@
 
                         <div t-if="step.metric_key == 'hours'" class="o_popcorn_year_review_hero_metric">
                             <strong><t t-esc="step.metric.value"/></strong>
-                            <span>hours at Popcorn</span>
+                            <span>hours booked</span>
                         </div>
                     </div>
                     </section>

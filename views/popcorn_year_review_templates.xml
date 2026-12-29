@@ -67,7 +67,7 @@
                     <h1 t-else="" t-out="member_name"/>
                     <table class="stats"><tr>
                         <td><strong t-out="clubs"/>Clubs joined</td>
-                        <td><strong t-out="hours"/>Hours together</td>
+                        <td><strong t-out="hours"/>Hours booked</td>
                         <td><strong t-out="topic_count"/>Topics explored</td>
                     </tr></table>
                     <section t-if="hosts"><h2>Favorite Hosts</h2><table class="hosts"><tr>
