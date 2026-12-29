@@ -239,13 +239,15 @@ class PopcornYearReviewController(http.Controller):
 
     def _get_stats(self, partner, review):
         registrations = review._registrations(partner)
-        attended = registrations.filtered(
+        now = fields.Datetime.now()
+        ended = registrations.filtered(lambda registration: registration.event_id.date_end <= now)
+        attended = ended.filtered(
             lambda registration: (
                 registration.state == 'done'
                 and not registration.is_no_show_attendance
             )
         )
-        no_show_count = len(registrations.filtered('is_no_show_attendance'))
+        no_show_count = len(ended.filtered('is_no_show_attendance'))
         late_count = len(attended.filtered('is_late_attendance'))
         on_time_count = len(attended) - late_count
         attendance_total = len(attended) + no_show_count
@@ -305,7 +307,7 @@ class PopcornYearReviewController(http.Controller):
 
         return {
             'none': {},
-            'total_clubs': {'value': len(attended)},
+            'total_clubs': {'value': len(registrations)},
             'top_host': host_items[0] if host_items else {},
             'hosts': {'items': host_items},
             'club_types': {'items': type_items},

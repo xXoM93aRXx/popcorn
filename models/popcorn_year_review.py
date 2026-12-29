@@ -58,8 +58,6 @@ class PopcornYearReview(models.Model):
             domain.append(('partner_id', '=', partner.id))
         if membership_only:
             domain.append(('membership_id', '!=', False))
-        else:
-            domain.append(('event_id.date_end', '<=', fields.Datetime.now()))
         return self.env['event.registration'].search(domain)
 
     def _types_by_partner(self, registrations):
