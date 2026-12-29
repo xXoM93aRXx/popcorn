@@ -45,33 +45,11 @@ class PopcornYearReviewController(http.Controller):
             ],
         }
 
-    @http.route('/popcorn/year-review/<int:review_id>/preview', type='http', auth='user', methods=['GET'])
-    def preview(self, review_id, partner_id=None):
-        review = self._preview_review(review_id)
-        partner = self._preview_partner(partner_id)
-        defaults = {
-            'member_name': 'Alex', 'type_line_id': 0, 'clubs': 42, 'hours': 67.5,
-            'topic_count': 3, 'percentage': None, 'hosts': 'Davie\nOmar\nAnji',
-            'topics': 'Communication Skills | 8\nFilm & TV | 5\nArt | 3',
-            'badges': 'Club Regular\nVariety\nConnector',
-        }
-        if partner:
-            data = self._member_report_data(review.sudo(), partner.sudo())
-            defaults.update(data, type_line_id=data['line'].id or 0)
-            defaults.update(
-                hosts='\n'.join(item['name'] for item in data['hosts']),
-                topics='\n'.join(f"{item['name']} | {item['count']}" for item in data['topics']),
-                badges='\n'.join(item['name'] for item in data['badges']),
-            )
-        return request.render('popcorn.year_review_debug_form', {
-            'review': review, 'partner': partner, 'defaults': defaults,
-        }, headers=self._private_headers())
-
     @http.route('/popcorn/year-review/<int:review_id>/report', type='http', auth='user', methods=['POST'])
     def report(self, review_id, **form):
         values = self._report_values(review_id, form)
         html = request.env['ir.qweb']._render('popcorn.year_review_report_page', values)
-        if not values['preview'] and not values['test_member']:
+        if not values['test_member']:
             partner = request.env.user.partner_id.sudo()
             if values['year'] > (partner.year_review_seen_year or 0):
                 partner.year_review_seen_year = values['year']
@@ -104,25 +82,6 @@ class PopcornYearReviewController(http.Controller):
     def _private_headers(self):
         return [('Cache-Control', 'private, no-store'), ('X-Content-Type-Options', 'nosniff')]
 
-    def _preview_review(self, review_id):
-        if not request.session.debug or not request.env.user.has_group('base.group_system'):
-            raise request.not_found()
-        review = request.env['popcorn.year.review'].browse(review_id).exists()
-        if not review:
-            raise request.not_found()
-        return review
-
-    def _preview_partner(self, partner_id):
-        try:
-            partner_id = int(partner_id or 0)
-        except (ValueError, TypeError) as error:
-            raise BadRequest('Enter a valid member ID.') from error
-        partner = request.env['res.partner'].browse(partner_id).exists()
-        if partner_id and not partner:
-            raise request.not_found()
-        partner.check_access('read')
-        return partner
-
     def _member_report_data(self, review, partner, test_member=None):
         stats = self._get_stats(partner, review)
         if test_member:
@@ -141,62 +100,33 @@ class PopcornYearReviewController(http.Controller):
         }
 
     def _report_values(self, review_id, form):
-        preview = form.get('preview') == '1'
-        debug_fields = {}
-        test_member = False
-        if preview:
-            review = self._preview_review(review_id)
-            debug_fields = {key: str(form.get(key, ''))[:2000] for key in (
-                'member_name', 'type_line_id', 'clubs', 'hours', 'topic_count', 'hosts',
-                'topics', 'badges', 'percentage', 'partner_id',
-            )}
-            try:
-                line = review.type_line_ids.filtered(lambda item: item.id == int(debug_fields['type_line_id'] or 0))
-                clubs = int(debug_fields['clubs'] or 0)
-                hours = float(debug_fields['hours'] or 0)
-                topic_count = int(debug_fields['topic_count'] or 0)
-                percentage = float(debug_fields['percentage']) if debug_fields['percentage'] else None
-            except ValueError as error:
-                raise BadRequest('Enter valid numbers for the preview.') from error
-            if not (0 <= clubs <= 10000 and 0 <= hours <= 10000 and 0 <= topic_count <= 10000
-                    and (percentage is None or 0 <= percentage <= 100)):
-                raise BadRequest('Preview values are out of range.')
-            name = debug_fields['member_name'] or 'Alex'
-            hosts, topics, badges = (
-                [{'name': item.strip()} for item in debug_fields[key].splitlines() if item.strip()][:limit]
-                for key, limit in (('hosts', 3), ('topics', 3), ('badges', 12))
-            )
-            for topic in topics:
-                label, separator, count = topic['name'].rpartition('|')
-                if separator and count.strip().isdecimal():
-                    topic.update(name=label.strip(), count=count.strip())
-            partner = self._preview_partner(debug_fields['partner_id'])
-            if partner:
-                live_hosts = self._member_report_data(review.sudo(), partner.sudo())['hosts']
-                host_ids = {host['name']: host['id'] for host in live_hosts}
-                for host in hosts:
-                    host['id'] = host_ids.get(host['name'])
-        else:
-            review = request.env['popcorn.year.review'].sudo().browse(review_id).exists()
-            partner = request.env.user.partner_id.sudo()
-            test_member = request.env['popcorn.year.review.test.member'].sudo().search([
-                ('review_id', '=', review_id), ('partner_id', '=', partner.id),
-            ], limit=1)
-            if form.get('test_run') == '1' and not test_member:
-                raise request.not_found()
-            if not review or (not test_member and (
-                not review.show_from or review.show_from > fields.Datetime.now()
-            )):
-                raise request.not_found()
-            data = self._member_report_data(review, partner, test_member)
-            line, name, clubs, hours, topic_count, hosts, topics, badges, percentage = (
-                data[key] for key in ('line', 'member_name', 'clubs', 'hours', 'topic_count',
-                                      'hosts', 'topics', 'badges', 'percentage')
-            )
+        review = request.env['popcorn.year.review'].sudo().browse(review_id).exists()
+        partner = request.env.user.partner_id.sudo()
+        test_member = request.env['popcorn.year.review.test.member'].sudo().search([
+            ('review_id', '=', review_id), ('partner_id', '=', partner.id),
+        ], limit=1)
+        if form.get('test_run') == '1' and not test_member:
+            raise request.not_found()
+        if not review or (not test_member and (
+            not review.show_from or review.show_from > fields.Datetime.now()
+        )):
+            raise request.not_found()
+        data = self._member_report_data(review, partner, test_member)
+        line, name, clubs, hours, topic_count, hosts, topics, badges, percentage = (
+            data[key] for key in ('line', 'member_name', 'clubs', 'hours', 'topic_count',
+                                  'hosts', 'topics', 'badges', 'percentage')
+        )
         for host in hosts:
             if (host.get('id') or 0) > 0:
                 record = request.env['res.partner'].sudo().browse(host['id'])
                 host['image'] = self._embedded_image(record.host_profile_image or record.image_256)
+        badge_records = {badge.id: badge for badge in request.env['popcorn.badge'].sudo().browse(
+            [badge['id'] for badge in badges]
+        ).exists()}
+        for badge in badges:
+            record = badge_records.get(badge['id'])
+            if record:
+                badge['image'] = self._embedded_image(record.image)
         popcorn_type = line.type_id
         upload = request.httprequest.files.get('photo')
         photo = ''
@@ -222,7 +152,7 @@ class PopcornYearReviewController(http.Controller):
             'color': color, 'ink': ink, 'percentage': percentage,
             'clubs': clubs, 'hours': hours, 'topic_count': topic_count,
             'hosts': hosts, 'topics': topics, 'badges': badges,
-            'photo': photo, 'preview': preview, 'test_member': bool(test_member), 'debug_fields': debug_fields,
+            'photo': photo, 'test_member': bool(test_member),
             'csrf_token': request.csrf_token(), 'exporting': False,
             'in_wechat': 'micromessenger' in request.httprequest.user_agent.string.lower(),
         }

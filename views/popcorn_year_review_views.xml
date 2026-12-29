@@ -1,23 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <function model="popcorn.year.review.step" name="_link_legacy_slides"/>
-    <record id="view_popcorn_year_review_preview_form" model="ir.ui.view">
-        <field name="name">popcorn.year.review.preview.form</field>
-        <field name="model">popcorn.year.review.preview</field>
-        <field name="arch" type="xml">
-            <form>
-                <group>
-                    <field name="review_id" invisible="1"/>
-                    <field name="partner_id" options="{'no_create': True, 'no_open': True}"/>
-                </group>
-                <p>Choose a contact to load their current report data. Leave it blank to enter sample values.</p>
-                <footer>
-                    <button name="action_open_preview" type="object" string="Open Preview" class="oe_highlight"/>
-                    <button special="cancel" string="Cancel"/>
-                </footer>
-            </form>
-        </field>
-    </record>
     <record id="view_popcorn_year_review_type_form" model="ir.ui.view">
         <field name="name">popcorn.year.review.type.form</field>
         <field name="model">popcorn.year.review.type</field>
@@ -43,7 +26,6 @@
                 <header>
                     <button name="action_calculate_type_percentages" type="object" string="Calculate Type Percentages" class="oe_highlight"/>
                     <button name="action_load_2026_types" type="object" string="Load 2026 Types and Rules" invisible="year != 2026 or type_line_ids or rule_ids or family_ids"/>
-                    <button name="action_debug_preview" type="object" string="Preview with Test Data" groups="base.group_no_one"/>
                 </header>
                 <sheet>
                     <group><field name="year"/><field name="show_from"/><field name="percentages_calculated_at"/></group>
@@ -66,10 +48,17 @@
                                         <field name="clubs" placeholder="Use live data"/>
                                         <field name="hours" placeholder="Use live data"/>
                                         <field name="topic_count" placeholder="Use live data"/>
-                                        <field name="hosts"/>
-                                        <field name="topics"/>
-                                        <field name="badges"/>
                                     </group>
+                                    <field name="item_ids">
+                                        <list editable="bottom">
+                                            <field name="sequence" widget="handle"/>
+                                            <field name="kind"/>
+                                            <field name="host_id" invisible="kind != 'hosts'" options="{'no_create': True}"/>
+                                            <field name="topic_id" invisible="kind != 'topics'" options="{'no_create': True}"/>
+                                            <field name="badge_id" invisible="kind != 'badges'" options="{'no_create': True}"/>
+                                            <field name="count" invisible="kind == 'badges'"/>
+                                        </list>
+                                    </field>
                                 </form>
                             </field>
                         </page>

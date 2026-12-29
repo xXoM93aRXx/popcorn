@@ -419,7 +419,7 @@ body.o_popcorn_year_review_open {
     }
 
     .o_popcorn_year_review_panel {
-        width: min(100%, 34rem);
+        width: min(100%, 34rem, 60dvh);
         max-height: 100dvh;
         min-height: 0;
     }
@@ -430,8 +430,11 @@ body.o_popcorn_year_review_open {
     }
 
     .o_popcorn_year_review_header {
-        flex: 0 0 auto;
-        padding: max(1dvh, env(safe-area-inset-top)) 4vw 0;
+        position: absolute;
+        inset-inline: 0;
+        inset-block-start: 0;
+        z-index: 4;
+        padding: 0 4vw;
     }
 
     .o_popcorn_year_review_step {
@@ -496,7 +499,7 @@ body.o_popcorn_year_review_open {
 
     .o_popcorn_year_review_step--no-media .o_popcorn_year_review_content {
         flex: 0 1 65%;
-        max-width: 68vw;
+        max-width: 60%;
         margin-block: 0;
     }
 

@@ -136,18 +136,6 @@ class PopcornYearReview(models.Model):
             line.percentage = round(100 * counts[line.id] / len(results), 1)
         self.percentages_calculated_at = fields.Datetime.now()
 
-    def action_debug_preview(self):
-        self.ensure_one()
-        self.check_access('write')
-        return {
-            'type': 'ir.actions.act_window',
-            'name': self.env._('Preview Year in Review'),
-            'res_model': 'popcorn.year.review.preview',
-            'view_mode': 'form',
-            'target': 'new',
-            'context': {'default_review_id': self.id},
-        }
-
     def action_load_2026_types(self):
         self.ensure_one()
         self.check_access('write')
@@ -200,9 +188,7 @@ class PopcornYearReviewTestMember(models.Model):
     clubs = fields.Char(string='Clubs Joined')
     hours = fields.Char(string='Hours Together')
     topic_count = fields.Char(string='Topics Explored')
-    hosts = fields.Text(help='One host per line. Optionally add | count.')
-    topics = fields.Text(help='One topic per line. Optionally add | count.')
-    badges = fields.Text(help='One badge per line.')
+    item_ids = fields.One2many('popcorn.year.review.test.item', 'test_member_id')
     type_line_id = fields.Many2one('popcorn.year.review.type.line', string='Popcorn Type', ondelete='set null')
 
     _sql_constraints = [
@@ -228,44 +214,57 @@ class PopcornYearReviewTestMember(models.Model):
         if self.hours:
             stats['hours'] = {'value': float(self.hours)}
         for key in ('hosts', 'topics', 'badges'):
-            if not self[key]:
-                continue
-            originals = {item['name']: item for item in stats[key]['items']}
-            items = []
-            for index, text in enumerate(self[key].splitlines(), 1):
-                if not text.strip():
-                    continue
-                label, separator, count = text.rpartition('|')
-                has_count = key != 'badges' and separator and count.strip().isdecimal()
-                name = label.strip() if has_count else text.strip()
-                item = {
-                    'id': -index, 'key': -index, 'name': name, 'image_url': False,
-                    **originals.get(name, {}),
-                }
-                if has_count:
-                    item['count'] = int(count.strip())
-                items.append(item)
-            stats[key] = {'items': items, 'count': len(items)}
+            lines = self.item_ids.filtered(lambda line: line.kind == key)
+            if lines:
+                items = [line._report_item() for line in lines]
+                stats[key] = {'items': items, 'count': len(items)}
         stats['top_host'] = next(iter(stats['hosts']['items']), {})
 
 
-class PopcornYearReviewPreview(models.TransientModel):
-    _name = 'popcorn.year.review.preview'
-    _description = 'Year in Review Preview'
+class PopcornYearReviewTestItem(models.Model):
+    _name = 'popcorn.year.review.test.item'
+    _description = 'Year in Review Test Item'
+    _order = 'sequence, id'
 
-    review_id = fields.Many2one('popcorn.year.review', required=True, ondelete='cascade')
-    partner_id = fields.Many2one('res.partner', string='Member')
+    test_member_id = fields.Many2one('popcorn.year.review.test.member', required=True, ondelete='cascade')
+    sequence = fields.Integer(default=10)
+    kind = fields.Selection([('hosts', 'Host'), ('topics', 'Topic'), ('badges', 'Badge')], required=True)
+    host_id = fields.Many2one('res.partner', domain=[('is_host', '=', True)], ondelete='cascade')
+    topic_id = fields.Many2one('event.tag', domain=[('category_id.name', '=', 'Topics')], ondelete='cascade')
+    badge_id = fields.Many2one('popcorn.badge', ondelete='cascade')
+    count = fields.Integer(string='Clubs')
 
-    def action_open_preview(self):
+    _sql_constraints = [
+        ('unique_host', 'unique(test_member_id, host_id)', 'This host is already selected.'),
+        ('unique_topic', 'unique(test_member_id, topic_id)', 'This topic is already selected.'),
+        ('unique_badge', 'unique(test_member_id, badge_id)', 'This badge is already selected.'),
+        ('nonnegative_count', 'CHECK(count >= 0)', 'The club count cannot be negative.'),
+    ]
+
+    @api.constrains('kind', 'host_id', 'topic_id', 'badge_id')
+    def _check_selection(self):
+        for line in self:
+            if (
+                sum(bool(record) for record in (line.host_id, line.topic_id, line.badge_id)) != 1
+                or (line.kind == 'hosts' and not line.host_id.is_host)
+                or (line.kind == 'topics' and line.topic_id.category_id.with_context(lang='en_US').name != 'Topics')
+                or (line.kind == 'badges' and not line.badge_id)
+            ):
+                raise ValidationError(self.env._('Select one record that matches the item type.'))
+
+    def _report_item(self):
         self.ensure_one()
-        self.check_access('read')
-        self.review_id.check_access('write')
-        return {
-            'type': 'ir.actions.act_url',
-            'url': f'/popcorn/year-review/{self.review_id.id}/preview?debug=1'
-                   f'&partner_id={self.partner_id.id or 0}',
-            'target': 'new',
-        }
+        if self.kind == 'hosts':
+            host = self.host_id
+            image_field = 'host_profile_image' if host.host_profile_image else 'image_512'
+            return {'id': host.id, 'name': host.name, 'count': self.count,
+                    'image_url': f'/web/image/res.partner/{host.id}/{image_field}'}
+        if self.kind == 'topics':
+            tag = self.topic_id
+            return {'key': tag.id, 'name': tag.card_display_name or tag.name, 'count': self.count}
+        badge = self.badge_id
+        return {'id': badge.id, 'name': badge.name,
+                'image_url': f'/web/image/popcorn.badge/{badge.id}/image' if badge.image else False}
 
 
 class PopcornYearReviewType(models.Model):
