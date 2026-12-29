@@ -1,5 +1,6 @@
 /** @odoo-module **/
 
+import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { renderToElement } from "@web/core/utils/render";
 import publicWidget from "@web/legacy/js/public/public_widget";
@@ -13,6 +14,7 @@ publicWidget.registry.PopcornYearReview = publicWidget.Widget.extend({
         "click .o_popcorn_year_review_next": "_onNext",
         "click .o_popcorn_year_review_pick_photo": "_onPickPhoto",
         "change .o_popcorn_year_review_report_options input[type=file]": "_onPhotoSelected",
+        "submit .o_popcorn_year_review_report_options": "_onReportSubmit",
     },
 
     async start() {
@@ -112,13 +114,94 @@ publicWidget.registry.PopcornYearReview = publicWidget.Widget.extend({
         this.reviewRoot.querySelector('input[name="photo"]').click();
     },
 
-    _onPhotoSelected(event) {
-        if (event.currentTarget.files.length) {
-            event.currentTarget.form.requestSubmit();
+    async _onPhotoSelected(event) {
+        const input = event.currentTarget;
+        const file = input.files[0];
+        if (!file) {
+            return;
+        }
+        this.preparingPhoto = true;
+        this._setReportStatus(_t("Preparing photo…"), true);
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        try {
+            await this._resizePhoto(input, file);
+            if (input.files[0].size > 8 * 1024 * 1024) {
+                input.value = "";
+                this._setReportStatus(_t("This photo is too large. Choose a smaller photo or continue without one."));
+                return;
+            }
+        } finally {
+            this.preparingPhoto = false;
+        }
+        input.form.requestSubmit();
+    },
+
+    async _resizePhoto(input, file) {
+        if (file.size < 256 * 1024 || !window.createImageBitmap || !window.DataTransfer) {
+            return;
+        }
+        let bitmap;
+        try {
+            bitmap = await createImageBitmap(file);
+            const scale = Math.min(1, 900 / Math.max(bitmap.width, bitmap.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+            canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+            const context = canvas.getContext("2d", { alpha: false });
+            context.fillStyle = "#fff";
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+            if (blob && blob.size < file.size) {
+                const replacement = new DataTransfer();
+                replacement.items.add(new File([blob], "report-photo.jpg", { type: blob.type }));
+                input.files = replacement.files;
+            }
+        } catch {
+            // The server can handle image formats the browser cannot decode.
+        } finally {
+            bitmap?.close();
+        }
+    },
+
+    _onReportSubmit(event) {
+        if (this.preparingPhoto || this.submittingReport) {
+            event.preventDefault();
+            return;
+        }
+        this.submittingReport = true;
+        this._setReportStatus(
+            event.currentTarget.elements.photo.files.length
+                ? _t("Uploading photo and creating your report…")
+                : _t("Creating your report…"),
+            true,
+        );
+        const reset = () => {
+            this.submittingReport = false;
+            this._setReportStatus("");
+        };
+        window.addEventListener("pageshow", reset, { once: true });
+    },
+
+    _setReportStatus(message, busy = false) {
+        const status = this.reviewRoot.querySelector(".o_popcorn_year_review_report_status");
+        if (!status) {
+            return;
+        }
+        status.textContent = message;
+        status.hidden = !message;
+        status.classList.toggle("is-busy", busy);
+        const form = this.reviewRoot.querySelector(".o_popcorn_year_review_report_options");
+        form.setAttribute("aria-busy", String(busy));
+        for (const button of form.querySelectorAll("button")) {
+            button.disabled = busy;
         }
     },
 
     _onClose() {
+        if (this.preparingPhoto || this.submittingReport) {
+            return;
+        }
         this.cancelCountUp?.();
         document.removeEventListener("keydown", this.keydownHandler);
         this.keydownHandler = null;
@@ -130,6 +213,9 @@ publicWidget.registry.PopcornYearReview = publicWidget.Widget.extend({
     },
 
     _onKeydown(event) {
+        if (this.preparingPhoto || this.submittingReport) {
+            return;
+        }
         if (event.key === "Escape") {
             this._onClose();
         } else if (event.key === "ArrowLeft") {

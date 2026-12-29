@@ -79,6 +79,7 @@
                     </div>
                     </section>
 
+                    <div class="o_popcorn_year_review_report_status" role="status" hidden="hidden"/>
                     <div class="o_popcorn_year_review_actions">
                         <button type="button" class="btn btn-outline-light o_popcorn_year_review_previous">Previous</button>
                         <button type="button" class="btn btn-light o_popcorn_year_review_next">Next</button>

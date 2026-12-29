@@ -178,6 +178,16 @@ class PopcornYearReview(models.Model):
             })
 
 
+class PopcornYearReviewExport(models.TransientModel):
+    _name = 'popcorn.year.review.export'
+    _description = 'Temporary Year in Review Image'
+    _transient_max_hours = 0.25
+
+    token = fields.Char(required=True, index=True)
+    filename = fields.Char(required=True)
+    image = fields.Binary(required=True, attachment=False)
+
+
 class PopcornYearReviewTestMember(models.Model):
     _name = 'popcorn.year.review.test.member'
     _description = 'Year in Review Test Member'

@@ -89,11 +89,9 @@
                         <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
                         <input t-if="test_member" type="hidden" name="test_run" value="1"/>
                         <input t-if="photo" type="hidden" name="photo_data" t-att-value="photo"/>
-                        <button type="submit">Download report image</button>
-                        <t t-if="in_wechat">
-                            <button type="submit" name="open_image" value="1">Open image</button>
-                            <p>In WeChat, open the image and press and hold to save it.</p>
-                        </t>
+                        <button t-if="in_wechat" type="submit" name="open_image" value="1">Open image to save</button>
+                        <button t-else="" type="submit">Download report image</button>
+                        <p t-if="in_wechat">Press and hold the opened image to save it.</p>
                     </form>
                 </main>
             </body>

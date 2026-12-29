@@ -1,6 +1,7 @@
 import base64
 import binascii
 import io
+import secrets
 import subprocess
 from collections import Counter
 
@@ -73,10 +74,34 @@ class PopcornYearReviewController(http.Controller):
             )
         except (OSError, subprocess.SubprocessError) as error:
             raise ServiceUnavailable('The report image could not be generated.') from error
-        disposition = 'inline' if form.get('open_image') == '1' else 'attachment'
-        return request.make_response(result.stdout, headers=self._private_headers() + [
+        filename = f"popcorn-year-in-review-{values['year']}.png"
+        if form.get('open_image') == '1' or values['in_wechat']:
+            token = secrets.token_urlsafe(24)
+            request.env['popcorn.year.review.export'].sudo().create({
+                'token': token, 'filename': filename, 'image': base64.b64encode(result.stdout),
+            })
+            response = request.redirect(f'/popcorn/year-review/image/{token}/{filename}', code=303)
+            response.headers['Cache-Control'] = 'private, no-store'
+            return response
+        return self._image_response(result.stdout, filename)
+
+    @http.route('/popcorn/year-review/image/<string:token>/<string:filename>',
+                type='http', auth='user', methods=['GET'])
+    def export_image(self, token, filename):
+        image = request.env['popcorn.year.review.export'].sudo().search([
+            ('token', '=', token),
+            ('filename', '=', filename),
+            ('create_uid', '=', request.env.uid),
+            ('create_date', '>=', fields.Datetime.subtract(fields.Datetime.now(), minutes=15)),
+        ], limit=1)
+        if not image:
+            raise request.not_found()
+        return self._image_response(base64.b64decode(image.image), image.filename, disposition='inline')
+
+    def _image_response(self, data, filename, disposition='attachment'):
+        return request.make_response(data, headers=self._private_headers() + [
             ('Content-Type', 'image/png'),
-            ('Content-Disposition', content_disposition(f"popcorn-year-in-review-{values['year']}.png", disposition)),
+            ('Content-Disposition', content_disposition(filename, disposition)),
         ])
 
     def _private_headers(self):

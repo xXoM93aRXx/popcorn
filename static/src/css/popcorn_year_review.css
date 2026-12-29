@@ -733,3 +733,38 @@ body.o_popcorn_year_review_open {
         block-size: 17%;
     }
 }
+
+
+.o_popcorn_year_review_report_status {
+    position: absolute;
+    z-index: 5;
+    inset-block-start: 28%;
+    inset-inline: 12%;
+    padding: .75em 1em;
+    border-radius: .8em;
+    background: #171717;
+    color: #fff;
+    text-align: center;
+}
+
+.o_popcorn_year_review_report_status.is-busy::before {
+    display: inline-block;
+    inline-size: 1em;
+    block-size: 1em;
+    margin-inline-end: .5em;
+    border: .15em solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    vertical-align: -.15em;
+    content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .o_popcorn_year_review_report_status.is-busy::before {
+        animation: popcorn-year-review-loading .8s linear infinite;
+    }
+}
+
+@keyframes popcorn-year-review-loading {
+    to { transform: rotate(1turn); }
+}

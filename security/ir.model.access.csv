@@ -78,3 +78,4 @@ access_popcorn_year_review_type_rule_manager,popcorn_year_review_type_rule.manag
 access_popcorn_year_review_type_condition_manager,popcorn_year_review_type_condition.manager,model_popcorn_year_review_type_condition,base.group_system,1,1,1,1
 access_popcorn_year_review_test_member_manager,popcorn.year.review.test.member.manager,model_popcorn_year_review_test_member,base.group_system,1,1,1,1
 access_popcorn_year_review_test_item_manager,popcorn.year.review.test.item.manager,model_popcorn_year_review_test_item,base.group_system,1,1,1,1
+access_popcorn_year_review_export_manager,popcorn.year.review.export.manager,model_popcorn_year_review_export,base.group_system,1,0,0,0
