@@ -80,14 +80,15 @@ class PopcornYearReviewController(http.Controller):
             request.env['popcorn.year.review.export'].sudo().create({
                 'token': token, 'filename': filename, 'image': base64.b64encode(result.stdout),
             })
-            response = request.redirect(f'/popcorn/year-review/image/{token}/{filename}', code=303)
+            image_url = f'/popcorn/year-review/image/{token}/{filename}'
+            response = request.redirect(f'{image_url}?guide=1', code=303)
             response.headers['Cache-Control'] = 'private, no-store'
             return response
         return self._image_response(result.stdout, filename)
 
     @http.route('/popcorn/year-review/image/<string:token>/<string:filename>',
                 type='http', auth='user', methods=['GET'])
-    def export_image(self, token, filename):
+    def export_image(self, token, filename, guide=None):
         image = request.env['popcorn.year.review.export'].sudo().search([
             ('token', '=', token),
             ('filename', '=', filename),
@@ -96,6 +97,11 @@ class PopcornYearReviewController(http.Controller):
         ], limit=1)
         if not image:
             raise request.not_found()
+        if guide == '1':
+            image_url = f'/popcorn/year-review/image/{image.token}/{image.filename}'
+            return request.render('popcorn.year_review_image_guide', {
+                'image_url': image_url,
+            }, headers=self._private_headers())
         return self._image_response(base64.b64decode(image.image), image.filename, disposition='inline')
 
     def _image_response(self, data, filename, disposition='attachment'):

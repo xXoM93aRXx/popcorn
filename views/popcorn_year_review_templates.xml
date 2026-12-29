@@ -115,4 +115,34 @@
             </body>
         </html>
     </template>
+    <template id="year_review_image_guide" name="Save Year in Review Image">
+        <html lang="en">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <title>Save your Year in Review</title>
+                <style>
+                    body { margin: 0; background: #171717; color: white; font: 16px/1.4 system-ui, sans-serif; }
+                    main { width: min(100%, 45rem); margin-inline: auto; }
+                    .save-guide { padding: .65rem 1rem 1rem; text-align: right; }
+                    .save-guide p { margin: .2rem 0; }
+                    .save-arrow { color: #ffda67; font-size: 2.5rem; line-height: 1; }
+                    .save-title { font-size: 1.15rem; font-weight: 700; }
+                    .report-image { display: block; width: 100%; height: auto; }
+                    .full-image { display: inline-block; margin-top: .3rem; color: #ffda67; }
+                </style>
+            </head>
+            <body>
+                <main>
+                    <aside class="save-guide">
+                        <div class="save-arrow" aria-hidden="true">&#8599;</div>
+                        <p class="save-title">Save the image and share it with your friends</p>
+                        <p>Press and hold the report below to save it. Or open the full-size image, then tap the three dots and choose <strong>Save as Image</strong>.</p>
+                        <a class="full-image" t-att-href="image_url">Open full-size image</a>
+                    </aside>
+                    <img class="report-image" t-att-src="image_url" alt="Your Popcorn Year in Review report"/>
+                </main>
+            </body>
+        </html>
+    </template>
 </odoo>
