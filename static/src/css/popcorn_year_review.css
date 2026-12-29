@@ -270,7 +270,10 @@ body.o_popcorn_year_review_open {
 
 .o_popcorn_year_review_badges {
     align-self: center;
+    inline-size: 100%;
     max-inline-size: 22rem;
+    min-inline-size: 0;
+    contain: inline-size paint;
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
@@ -297,6 +300,21 @@ body.o_popcorn_year_review_open {
 
 .o_popcorn_year_review_badges--loop .o_popcorn_year_review_badge_track {
     animation: popcorn-year-review-badge-scroll 12s linear 480ms infinite;
+}
+
+/* Keep the badge strip scrollable on iOS without the animated mask layer. */
+@supports (-webkit-touch-callout: none) {
+    .o_popcorn_year_review_badges--loop {
+        mask-image: none;
+    }
+
+    .o_popcorn_year_review_badges--loop .o_popcorn_year_review_badge_track {
+        animation: none;
+    }
+
+    .o_popcorn_year_review_badges--loop .o_popcorn_year_review_badge_group[aria-hidden="true"] {
+        display: none;
+    }
 }
 
 .o_popcorn_year_review_badges:is(:hover, :focus-within, :active) .o_popcorn_year_review_badge_track {
