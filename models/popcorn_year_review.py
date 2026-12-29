@@ -24,6 +24,7 @@ class PopcornYearReview(models.Model):
         'res.partner', string='Preview Members', copy=False, groups='base.group_system',
         help='These contacts can immediately preview the review using their live data.',
     )
+    host_exception_ids = fields.One2many('popcorn.year.review.host.exception', 'review_id', copy=False)
     test_member_ids = fields.One2many('popcorn.year.review.test.member', 'review_id', copy=False)
     slide_ids = fields.One2many('popcorn.year.review.step', 'review_id')
     type_line_ids = fields.One2many('popcorn.year.review.type.line', 'review_id')
@@ -180,6 +181,27 @@ class PopcornYearReview(models.Model):
                     'second_topic_family_id': families.get(second),
                 }) for key, op, value, first, second in conditions],
             })
+
+
+class PopcornYearReviewHostException(models.Model):
+    _name = 'popcorn.year.review.host.exception'
+    _description = 'Year in Review Host Exception'
+    _rec_name = 'partner_id'
+
+    review_id = fields.Many2one('popcorn.year.review', required=True, ondelete='cascade')
+    partner_id = fields.Many2one('res.partner', string='Member', required=True, ondelete='cascade')
+    host_ids = fields.Many2many('res.partner', string='Excluded Hosts', required=True,
+                                domain=[('is_host', '=', True)])
+
+    _sql_constraints = [
+        ('unique_member', 'unique(review_id, partner_id)', 'This member already has a host exception.'),
+    ]
+
+    @api.constrains('host_ids')
+    def _check_hosts(self):
+        for exception in self:
+            if not exception.host_ids or any(not host.is_host for host in exception.host_ids):
+                raise ValidationError(self.env._('Select at least one host.'))
 
 
 class PopcornYearReviewExport(models.TransientModel):

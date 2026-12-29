@@ -37,6 +37,11 @@ class PopcornYearReviewController(http.Controller):
         stats = self._get_stats(partner, review)
         if test_member:
             test_member._apply_stats_overrides(stats)
+        favorite_hosts = self._favorite_hosts(review, partner, stats)
+        stats['top_host'] = favorite_hosts[0] if favorite_hosts else {}
+        steps = review.slide_ids.filtered(lambda step: step.metric_key != 'top_host' or favorite_hosts)
+        if not steps:
+            return {'show': False, 'available': False}
         return {
             'show': True,
             'available': True,
@@ -45,9 +50,9 @@ class PopcornYearReviewController(http.Controller):
             'csrf_token': request.csrf_token(),
             'steps': [
                 self._serialize_step(
-                    step, stats, is_opening=index == 0, is_closing=index == len(review.slide_ids) - 1,
+                    step, stats, is_opening=index == 0, is_closing=index == len(steps) - 1,
                 )
-                for index, step in enumerate(review.slide_ids)
+                for index, step in enumerate(steps)
             ],
         }
 
@@ -112,6 +117,13 @@ class PopcornYearReviewController(http.Controller):
     def _private_headers(self):
         return [('Cache-Control', 'private, no-store'), ('X-Content-Type-Options', 'nosniff')]
 
+    def _favorite_hosts(self, review, partner, stats):
+        exception = request.env['popcorn.year.review.host.exception'].sudo().search([
+            ('review_id', '=', review.id), ('partner_id', '=', partner.id),
+        ], limit=1)
+        excluded_ids = set(exception.host_ids.ids)
+        return [host for host in stats['hosts']['items'] if host['id'] not in excluded_ids]
+
     def _member_report_data(self, review, partner, test_member=None):
         stats = self._get_stats(partner, review)
         if test_member:
@@ -124,7 +136,7 @@ class PopcornYearReviewController(http.Controller):
             'line': line, 'member_name': partner.name,
             'clubs': stats['total_clubs']['value'], 'hours': stats['hours']['value'],
             'topic_count': int(test_member.topic_count) if test_member and test_member.topic_count
-            else len(stats['topics']['items']), 'hosts': stats['hosts']['items'][:3],
+            else len(stats['topics']['items']), 'hosts': self._favorite_hosts(review, partner, stats)[:3],
             'topics': stats['topics']['items'][:3], 'badges': stats['badges']['items'],
             'percentage': line.percentage if line and review.percentages_calculated_at else None,
         }
@@ -212,7 +224,7 @@ class PopcornYearReviewController(http.Controller):
         return base64.b64encode(output.getvalue()).decode('ascii')
 
     def _serialize_step(self, step, stats, *, is_opening=False, is_closing=False):
-        image_url = stats['top_host'].get('image_url') if is_opening else None
+        image_url = stats['top_host'].get('image_url') if is_opening or step.metric_key == 'top_host' else None
         return {
             'id': step.id,
             'name': step.name or '',

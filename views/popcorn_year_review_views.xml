@@ -36,13 +36,13 @@
                                 <form><group><field name="sequence"/><field name="name"/><field name="metric_key"/><field name="title"/><field name="text"/><field name="image" widget="image"/></group></form>
                             </field>
                         </page>
-                        <page string="Preview Members" groups="base.group_system">
+                        <page string="Preview Members" groups="base.group_no_one">
                             <group>
                                 <field name="preview_partner_ids" widget="many2many_tags"
                                        options="{'no_create': True, 'no_open': True}"/>
                             </group>
                         </page>
-                        <page string="Test Members" groups="base.group_system">
+                        <page string="Test Members" groups="base.group_no_one">
                             <field name="test_member_ids">
                                 <list><field name="partner_id"/><field name="type_line_id"/></list>
                                 <form>
@@ -66,6 +66,14 @@
                                         </list>
                                     </field>
                                 </form>
+                            </field>
+                        </page>
+                        <page string="Host Exceptions" groups="base.group_system">
+                            <field name="host_exception_ids">
+                                <list editable="bottom">
+                                    <field name="partner_id" options="{'no_create': True}"/>
+                                    <field name="host_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                </list>
                             </field>
                         </page>
                         <page string="Types">
