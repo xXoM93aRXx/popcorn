@@ -20,6 +20,10 @@ class PopcornYearReview(models.Model):
 
     year = fields.Integer(required=True, default=lambda self: fields.Date.today().year)
     show_from = fields.Datetime()
+    preview_partner_ids = fields.Many2many(
+        'res.partner', string='Preview Members', copy=False, groups='base.group_system',
+        help='These contacts can immediately preview the review using their live data.',
+    )
     test_member_ids = fields.One2many('popcorn.year.review.test.member', 'review_id', copy=False)
     slide_ids = fields.One2many('popcorn.year.review.step', 'review_id')
     type_line_ids = fields.One2many('popcorn.year.review.type.line', 'review_id')

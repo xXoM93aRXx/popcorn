@@ -36,6 +36,12 @@
                                 <form><group><field name="sequence"/><field name="name"/><field name="metric_key"/><field name="title"/><field name="text"/><field name="image" widget="image"/></group></form>
                             </field>
                         </page>
+                        <page string="Preview Members" groups="base.group_system">
+                            <group>
+                                <field name="preview_partner_ids" widget="many2many_tags"
+                                       options="{'no_create': True, 'no_open': True}"/>
+                            </group>
+                        </page>
                         <page string="Test Members" groups="base.group_system">
                             <field name="test_member_ids">
                                 <list><field name="partner_id"/><field name="type_line_id"/></list>
