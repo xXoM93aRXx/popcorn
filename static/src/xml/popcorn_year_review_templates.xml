@@ -86,6 +86,7 @@
                         <form class="o_popcorn_year_review_report_options d-none" method="post"
                               enctype="multipart/form-data" t-att-action="review.report_url">
                             <input type="hidden" name="csrf_token" t-att-value="review.csrf_token"/>
+                            <input type="hidden" name="report_lang" t-att-value="review.report_lang"/>
                             <input type="file" name="photo" accept="image/*" hidden="hidden"/>
                             <button type="button" class="o_popcorn_year_review_pick_photo btn btn-light">Upload a photo and create my report</button>
                             <button type="submit" class="btn">Create my report without a photo</button>

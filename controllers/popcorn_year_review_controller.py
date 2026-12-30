@@ -47,6 +47,7 @@ class PopcornYearReviewController(http.Controller):
             'available': True,
             'year': review.year,
             'report_url': f'/popcorn/year-review/{review.id}/report' + ('?test_run=1' if preview_review else ''),
+            'report_lang': request.env.lang,
             'csrf_token': request.csrf_token(),
             'steps': [
                 self._serialize_step(
@@ -58,6 +59,7 @@ class PopcornYearReviewController(http.Controller):
 
     @http.route('/popcorn/year-review/<int:review_id>/report', type='http', auth='user', methods=['POST'])
     def report(self, review_id, **form):
+        self._set_report_language(form)
         values = self._report_values(review_id, form)
         html = request.env['ir.qweb']._render('popcorn.year_review_report_page', values)
         if not values['preview_run']:
@@ -70,6 +72,7 @@ class PopcornYearReviewController(http.Controller):
 
     @http.route('/popcorn/year-review/<int:review_id>/download', type='http', auth='user', methods=['POST'])
     def download(self, review_id, **form):
+        self._set_report_language(form)
         values = self._report_values(review_id, form)
         try:
             binary = find_in_path('wkhtmltoimage')
@@ -107,6 +110,11 @@ class PopcornYearReviewController(http.Controller):
         if not image:
             raise request.not_found()
         return self._image_response(base64.b64decode(image.image), image.filename, disposition='inline')
+
+    def _set_report_language(self, form):
+        lang = form.get('report_lang')
+        if lang and lang in dict(request.env['res.lang'].get_installed()):
+            request.update_context(lang=lang)
 
     def _image_response(self, data, filename, disposition='attachment'):
         return request.make_response(data, headers=self._private_headers() + [
@@ -198,7 +206,7 @@ class PopcornYearReviewController(http.Controller):
             'clubs': clubs, 'hours': hours, 'topic_count': topic_count,
             'hosts': hosts, 'topics': topics, 'badges': badges,
             'photo': photo, 'preview_run': preview_run,
-            'csrf_token': request.csrf_token(), 'exporting': False,
+            'csrf_token': request.csrf_token(), 'exporting': False, 'report_lang': request.env.lang,
             'in_wechat': 'micromessenger' in request.httprequest.user_agent.string.lower(),
         }
 

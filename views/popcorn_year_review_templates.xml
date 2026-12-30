@@ -105,9 +105,10 @@
                             </tr>
                         </tbody></table>
                     </section>
-                    <footer>Popcorn makes you smart.</footer>
+                    <footer t-translation="off">Popcorn makes you smart.</footer>
                     <form t-if="not exporting" class="download" method="post" t-att-action="'/popcorn/year-review/%s/download' % review.id">
                         <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                        <input type="hidden" name="report_lang" t-att-value="report_lang"/>
                         <input t-if="preview_run" type="hidden" name="test_run" value="1"/>
                         <input t-if="photo" type="hidden" name="photo_data" t-att-value="photo"/>
                         <button t-if="in_wechat" type="submit" name="open_image" value="1">Open image to save</button>
