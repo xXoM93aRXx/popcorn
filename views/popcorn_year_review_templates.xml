@@ -27,7 +27,8 @@
                     h1 { font-size: 1.65em; } h2 { font-size: 1.35em; }
                     table { width: 100%; table-layout: fixed; border-collapse: collapse; }
                     td { vertical-align: middle; overflow-wrap: break-word; }
-                    .photo-cell { width: 20%; text-align: right; }
+                    .report-logo { display: block; width: 100%; max-width: 8rem; height: auto; margin: auto; }
+                    .photo-cell { width: 33.333%; text-align: right; }
                     .photo { width: 100%; max-width: 100px; max-height: 100px; border-radius: 12px; }
                     .type { margin: 1.4em 0; } .type td { padding: 0 .4em; }
                     .art { width: 45%; text-align: center; } .art img { width: 100%; max-height: 250px; object-fit: contain; }
@@ -53,7 +54,8 @@
                 <div class="report" role="main">
                     <table><tr>
                         <td>Your Popcorn<br/><strong><t t-out="year"/> Year In Review</strong></td>
-                        <td class="photo-cell" t-if="photo"><img class="photo" alt="Profile photo" t-att-src="'data:image/png;base64,' + photo"/></td>
+                        <td><img class="report-logo" alt="Popcorn Club" t-att-src="'data:image/png;base64,' + report_logo"/></td>
+                        <td class="photo-cell"><img t-if="photo" class="photo" alt="Profile photo" t-att-src="'data:image/png;base64,' + photo"/></td>
                     </tr></table>
                     <table class="type" t-if="popcorn_type"><tr>
                         <td class="art" t-if="type_image"><img t-att-src="'data:image/png;base64,' + type_image" alt=""/></td>
@@ -70,14 +72,14 @@
                         <td><strong t-out="hours"/>Hours booked</td>
                         <td><strong t-out="topic_count"/>Topics explored</td>
                     </tr></table>
-                    <section t-if="hosts"><h2>Favorite Hosts</h2><table class="hosts"><tr>
+                    <section t-if="hosts"><h2>Favourite Hosts</h2><table class="hosts"><tr>
                         <td t-foreach="hosts" t-as="host">
-                            <img t-if="host.get('image')" alt="" t-att-src="'data:image/png;base64,' + host['image']"/>
-                            <strong t-out="host['name']"/>
+                            <img t-if="host.get('image')" t-att-alt="host['name']" t-att-src="'data:image/png;base64,' + host['image']"/>
+                            <strong t-else="" t-out="host['name']"/>
                         </td>
                     </tr></table></section>
                     <section t-if="topics">
-                        <h2>Favorite Topics</h2>
+                        <h2>Favourite Topics</h2>
                         <table class="topics"><tbody>
                             <tr t-foreach="topics" t-as="topic">
                                 <td t-out="topic['name']"/>

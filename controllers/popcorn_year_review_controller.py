@@ -10,7 +10,7 @@ from werkzeug.exceptions import BadRequest, ServiceUnavailable
 
 from odoo import fields, http
 from odoo.http import content_disposition, request
-from odoo.tools import find_in_path
+from odoo.tools import file_open, find_in_path
 
 
 class PopcornYearReviewController(http.Controller):
@@ -189,8 +189,10 @@ class PopcornYearReviewController(http.Controller):
                   for channel in rgb]
         luminance = sum(channel * weight for channel, weight in zip(linear, (.2126, .7152, .0722)))
         ink = '#000000' if luminance >= .179 else '#ffffff'
+        with file_open('popcorn/static/src/images/popcorn-year-review-logo.png', 'rb') as logo:
+            report_logo = base64.b64encode(logo.read()).decode('ascii')
         return {
-            'review': review, 'year': review.year, 'member_name': name,
+            'report_logo': report_logo, 'review': review, 'year': review.year, 'member_name': name,
             'popcorn_type': popcorn_type, 'type_image': self._embedded_image(popcorn_type.image),
             'color': color, 'ink': ink, 'percentage': percentage,
             'clubs': clubs, 'hours': hours, 'topic_count': topic_count,
