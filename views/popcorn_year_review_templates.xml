@@ -9,7 +9,7 @@
     <template id="portal_year_review_replay" inherit_id="portal.portal_my_home">
         <xpath expr="//div[hasclass('o_portal_my_home')]" position="inside">
             <button type="button" class="btn btn-outline-primary o_popcorn_year_review_replay d-none">
-                Watch Year in Review again
+                My Popcorn Annual Report
             </button>
         </xpath>
     </template>
