@@ -15,7 +15,7 @@
     </template>
 
     <template id="year_review_report_page" name="Popcorn Year in Review Report">
-        <html lang="en">
+        <html t-att-lang="(report_lang or 'en_US').replace('_', '-')">
             <head>
                 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
                 <title>Popcorn Year in Review</title>
@@ -32,6 +32,14 @@
                     .photo { width: 100%; max-width: 100px; max-height: 100px; border-radius: 12px; }
                     .type { margin: 1.4em 0; } .type td { padding: 0 .4em; }
                     .art { width: 45%; text-align: center; } .art img { width: 100%; max-height: 250px; object-fit: contain; }
+                    html[lang="zh-CN"] .type-name {
+                        font-family: "Source Han Sans SC Heavy", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+                        font-weight: 900;
+                    }
+                    html[lang="zh-CN"] .type-description {
+                        font-family: "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+                        font-weight: 400;
+                    }
                     .validation { display: inline-block; padding: .25em .65em; border-radius: 1em; background: white; color: #171717; }
                     .stats { text-align: center; margin: 1.2em 0; }
                     .stats strong { display: block; font-size: 1.8em; }
@@ -61,8 +69,8 @@
                         <td class="art" t-if="type_image"><img t-att-src="'data:image/png;base64,' + type_image" alt=""/></td>
                         <td>
                             <p><t t-out="member_name"/>, your Popcorn Type is</p>
-                            <h1 t-out="popcorn_type.name"/>
-                            <p t-if="popcorn_type.description" t-out="popcorn_type.description"/>
+                            <h1 class="type-name" t-out="popcorn_type.name"/>
+                            <p class="type-description" t-if="popcorn_type.description" t-out="popcorn_type.description"/>
                             <p class="validation" t-if="percentage is not None"><t t-out="percentage"/>% share your Popcorn Type</p>
                         </td>
                     </tr></table>
