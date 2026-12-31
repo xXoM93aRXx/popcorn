@@ -14,9 +14,21 @@
             </list>
         </field>
     </record>
+    <record id="view_popcorn_year_review_progress_search" model="ir.ui.view">
+        <field name="name">popcorn.year.review.progress.search</field>
+        <field name="model">popcorn.year.review.progress</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="type_id"/>
+                <filter name="group_popcorn_type" string="Popcorn Type" context="{'group_by': 'type_id'}"/>
+            </search>
+        </field>
+    </record>
     <record id="action_popcorn_year_review_progress" model="ir.actions.act_window">
         <field name="name">Year in Review Members</field>
         <field name="res_model">popcorn.year.review.progress</field>
+        <field name="search_view_id" ref="view_popcorn_year_review_progress_search"/>
         <field name="view_mode">list</field>
     </record>
     <record id="view_popcorn_year_review_type_form" model="ir.ui.view">

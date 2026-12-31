@@ -129,7 +129,9 @@ class PopcornYearReview(models.Model):
     def action_view_members(self):
         self.ensure_one()
         self.check_access('write')
-        partner_ids = self.sudo()._registrations(membership_only=True).partner_id.ids
+        review = self.sudo()
+        types = review._types_by_partner(review._registrations(membership_only=True))
+        partner_ids = list(types)
         progress = self.env['popcorn.year.review.progress']
         existing_ids = set(progress.search([
             ('review_id', '=', self.id), ('partner_id', 'in', partner_ids),
@@ -144,6 +146,14 @@ class PopcornYearReview(models.Model):
                 ON CONFLICT (review_id, partner_id) DO NOTHING
             """, (self.id, self.env.uid, fields.Datetime.now(), self.env.uid,
                   fields.Datetime.now(), missing_ids))
+        rows_by_type = defaultdict(list)
+        for row in progress.search([('review_id', '=', self.id), ('partner_id', 'in', partner_ids)]):
+            line = types[row.partner_id.id]
+            type_id = line.type_id.id if line else False
+            if row.type_id.id != type_id:
+                rows_by_type[type_id].append(row.id)
+        for type_id, row_ids in rows_by_type.items():
+            progress.sudo().browse(row_ids).write({'type_id': type_id})
         action = self.env['ir.actions.actions']._for_xml_id('popcorn.action_popcorn_year_review_progress')
         action['domain'] = [('review_id', '=', self.id), ('partner_id', 'in', partner_ids)]
         return action
@@ -212,7 +222,7 @@ class PopcornYearReviewProgress(models.Model):
     partner_id = fields.Many2one('res.partner', required=True, ondelete='cascade', string='Member')
     opened_at = fields.Datetime(string='First Opened', readonly=True)
     generated_at = fields.Datetime(string='Report Generated At', readonly=True)
-    type_id = fields.Many2one('popcorn.year.review.type', compute='_compute_type', string='Popcorn Type')
+    type_id = fields.Many2one('popcorn.year.review.type', readonly=True, index=True, string='Popcorn Type')
     status = fields.Selection([
         ('new', 'Not started'), ('opened', 'Opened'), ('generated', 'Report generated'),
     ], compute='_compute_status')
@@ -220,13 +230,6 @@ class PopcornYearReviewProgress(models.Model):
     _sql_constraints = [
         ('unique_member', 'unique(review_id, partner_id)', 'Progress already exists for this member and review.'),
     ]
-
-    def _compute_type(self):
-        for review in self.review_id:
-            types = review.sudo()._types_by_partner(review.sudo()._registrations(membership_only=True))
-            for row in self.filtered(lambda item: item.review_id == review):
-                line = types.get(row.partner_id.id)
-                row.type_id = line.type_id if line else False
 
     @api.depends('opened_at', 'generated_at', 'partner_id.year_review_seen_year', 'review_id.year')
     def _compute_status(self):
