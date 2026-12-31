@@ -80,3 +80,4 @@ access_popcorn_year_review_test_member_manager,popcorn.year.review.test.member.m
 access_popcorn_year_review_test_item_manager,popcorn.year.review.test.item.manager,model_popcorn_year_review_test_item,base.group_system,1,1,1,1
 access_popcorn_year_review_export_manager,popcorn.year.review.export.manager,model_popcorn_year_review_export,base.group_system,1,0,0,0
 access_popcorn_year_review_host_exception_manager,popcorn.year.review.host.exception.manager,model_popcorn_year_review_host_exception,base.group_system,1,1,1,1
+access_popcorn_year_review_progress_manager,popcorn.year.review.progress.manager,model_popcorn_year_review_progress,base.group_system,1,0,0,0

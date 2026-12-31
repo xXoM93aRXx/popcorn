@@ -64,6 +64,9 @@ publicWidget.registry.PopcornYearReview = publicWidget.Widget.extend({
         document.body.classList.add("o_popcorn_year_review_open");
         this._showStep(0);
         this.el.querySelector(".o_popcorn_year_review_close").focus();
+        if (review.progress_review_id) {
+            rpc("/popcorn/year-review/opened", { review_id: review.progress_review_id }).catch(() => {});
+        }
     },
 
     destroy() {

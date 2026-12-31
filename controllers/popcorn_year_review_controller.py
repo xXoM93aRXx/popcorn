@@ -46,6 +46,7 @@ class PopcornYearReviewController(http.Controller):
             'show': True,
             'available': True,
             'year': review.year,
+            'progress_review_id': review.id if not preview_review else False,
             'report_url': f'/popcorn/year-review/{review.id}/report' + ('?test_run=1' if preview_review else ''),
             'report_lang': request.env.lang,
             'csrf_token': request.csrf_token(),
@@ -57,6 +58,19 @@ class PopcornYearReviewController(http.Controller):
             ],
         }
 
+    @http.route('/popcorn/year-review/opened', type='json', auth='user', website=True, methods=['POST'])
+    def record_opened(self, review_id):
+        if type(review_id) is not int or review_id < 1:
+            return False
+        partner = request.env.user.partner_id
+        review = request.env['popcorn.year.review'].sudo().browse(review_id).exists()
+        if not review or not review.show_from or review.show_from > fields.Datetime.now() or not review.slide_ids:
+            return False
+        if partner in review.preview_partner_ids or review.test_member_ids.filtered_domain([('partner_id', '=', partner.id)]):
+            return False
+        request.env['popcorn.year.review.progress']._record_progress(review, partner)
+        return True
+
     @http.route('/popcorn/year-review/<int:review_id>/report', type='http', auth='user', methods=['POST'])
     def report(self, review_id, **form):
         self._set_report_language(form)
@@ -64,6 +78,7 @@ class PopcornYearReviewController(http.Controller):
         html = request.env['ir.qweb']._render('popcorn.year_review_report_page', values)
         if not values['preview_run']:
             partner = request.env.user.partner_id.sudo()
+            request.env['popcorn.year.review.progress']._record_progress(values['review'], partner, generated=True)
             if values['year'] > (partner.year_review_seen_year or 0):
                 partner.year_review_seen_year = values['year']
         return request.make_response(str(html), headers=self._private_headers() + [
